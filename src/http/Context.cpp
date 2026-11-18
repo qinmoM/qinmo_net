@@ -28,6 +28,16 @@ Version Context::reqVersion() const
     return request_.version_;
 }
 
+std::string Context::reqPath() const
+{
+    return request_.path_;
+}
+
+std::string Context::reqQuery() const
+{
+    return request_.query_;
+}
+
 bool Context::reqHasHeader(qinmo::StringView name) const
 {
     return request_.headers_.has(name);
@@ -309,7 +319,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
             }
 
             // parse successful
-            QINMO_DEBUG("Rarse Header successful: ", sv);
+            QINMO_DEBUG("Rarse Header successful: ", sv.subview(0, pos));
             std::string s;
             buffer.retrieveString(pos + 2, s);
 

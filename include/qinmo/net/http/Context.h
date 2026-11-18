@@ -50,6 +50,8 @@ public:
 */
     Method reqMethod() const;
     Version reqVersion() const;
+    std::string reqPath() const;
+    std::string reqQuery() const;
     /// @return return true if the `name` existed
     bool reqHasHeader(qinmo::StringView name) const;
     /// @param nameToValue input the field `name`, output the field `value` if return true

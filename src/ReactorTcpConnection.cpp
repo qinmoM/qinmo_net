@@ -167,7 +167,7 @@ void ReactorTcpConnection::timerCancel(TimerID id)
 
 void ReactorTcpConnection::send(const std::string& str)
 {
-    QINMO_DEBUG("send in connection: ", str);
+    QINMO_DEBUG("send in connection: ", str.size(), " byte.");
     if (loop_->isInCurrentThread())
     {
         sendInLoop(qinmo::StringView(str.data(), str.size()));
