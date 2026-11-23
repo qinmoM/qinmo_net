@@ -111,6 +111,7 @@ private:
     void reset();
 
 private:
+    void checkKeepAlive(bool checkRequest);
     void serHandle(ServerHandle handle);
     bool responseError();
     void sendResponseHeaderByMode();

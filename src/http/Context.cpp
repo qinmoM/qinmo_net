@@ -217,13 +217,7 @@ bool Context::resEnd()
 
     // modify state
     response_.state_ = Response::State::Complete;
-    if (Request::ParseState::Complete == request_.state_)
-    {
-        if (response_.isKeepAlive_)
-            serHandle(ServerHandle::Reset);
-        else
-            serHandle(ServerHandle::Shutdown);
-    }
+    checkKeepAlive(true);
 
     return true;
 }
@@ -376,6 +370,8 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
 
                     if (complete)
                         complete(*this);
+
+                    checkKeepAlive(false);
                 }
             }
             else if (BodyFrame::Chunked == request_.frame_)
@@ -440,6 +436,8 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
 
                             if (complete)
                                 complete(*this);
+
+                            checkKeepAlive(false);
                         }
 
                         request_.targetCount_ = 0;
@@ -480,6 +478,18 @@ void Context::reset()
 }
 
 
+
+void Context::checkKeepAlive(bool checkRequest)
+{
+    if (checkRequest && (Request::ParseState::Complete != request_.state_) ||
+        !checkRequest && (Response::State::Complete != response_.state_) )
+        return;
+
+    if (response_.isKeepAlive_)
+        serHandle(ServerHandle::Reset);
+    else
+        serHandle(ServerHandle::Shutdown);
+}
 
 void Context::serHandle(ServerHandle handle)
 {
