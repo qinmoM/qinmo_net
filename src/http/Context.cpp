@@ -216,6 +216,14 @@ bool Context::resEnd()
             // send terminator to client
             sendBodyByMode(qinmo::StringView());
         }
+        else if (BodyFrame::CloseDelimited == response_.frame_)
+        {
+            // build and send response header
+            sendResponseHeaderByMode();
+
+            // close connection
+            conClose();
+        }
     }
     else if (Response::State::HeadersSent == response_.state_)
     {
@@ -229,6 +237,11 @@ bool Context::resEnd()
         {
             // send terminator to client
             sendBodyByMode(qinmo::StringView());
+        }
+        else if (BodyFrame::CloseDelimited == response_.frame_)
+        {
+            // close connection
+            conClose();
         }
     }
 
@@ -878,10 +891,12 @@ bool Context::verifyResponseHeader()
     {
         ;
     }
-    else
+    else if (BodyFrame::CloseDelimited == response_.frame_)
     {
-        if (Version::Http11 == response_.version_ && response_.isKeepAlive_)
+        if (response_.isKeepAlive_)
             return false;
     }
+
+    return true;
 }
 } // namespace qinmo::net::http
