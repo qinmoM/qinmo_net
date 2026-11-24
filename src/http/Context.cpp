@@ -136,6 +136,11 @@ bool Context::resSend(qinmo::StringView sv)
             // send response body-pair
             sendBodyByMode(sv);
         }
+        else if (BodyFrame::CloseDelimited == response_.frame_)
+        {
+            // send response body-pair
+            sendBodyByMode(sv);
+        }
     }
     else if (Response::State::Init == response_.state_)
     {
@@ -160,6 +165,17 @@ bool Context::resSend(qinmo::StringView sv)
             response_.currLength_ += sv.size();
         }
         else if (BodyFrame::Chunked == response_.frame_)
+        {
+            // build and send response header
+            sendResponseHeaderByMode();
+
+            // send response body-pair
+            sendBodyByMode(sv);
+
+            // modify state
+            response_.state_ = Response::State::HeadersSent;
+        }
+        else if (BodyFrame::CloseDelimited == response_.frame_)
         {
             // build and send response header
             sendResponseHeaderByMode();
@@ -586,6 +602,11 @@ void Context::sendBodyByMode(qinmo::StringView sv)
         conn_->send(str);
     }
     else if (BodyFrame::Length == response_.frame_)
+    {
+        std::string str(sv.data(), sv.size());
+        conn_->send(str);
+    }
+    else if (BodyFrame::CloseDelimited == response_.frame_)
     {
         std::string str(sv.data(), sv.size());
         conn_->send(str);
