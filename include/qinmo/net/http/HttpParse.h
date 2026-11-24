@@ -1,8 +1,7 @@
 #pragma once
 
-#include "qinmo/net/http/Types.h"
-#include "qinmo/net/http/Headers.h"
-#include "qinmo/tool/StringView.h"
+#include "qinmo/net/http/Request.h"
+#include "qinmo/net/http/Response.h"
 
 namespace qinmo::net::http
 {
@@ -118,6 +117,80 @@ public:
         return true;
     }
 
+
+
+    bool verifyHeaders(Request& request) const
+    {
+        Headers& headers = request.headers_;
+
+        qinmo::StringView sv;
+        bool hasLength = headers.has("content-length");
+        bool hasChunked = headers.has("transfer-encoding");
+        if (hasChunked && hasLength)
+            return false;
+
+        if (hasChunked)
+        {
+            if (!headers.getSingle("transfer-encoding", sv))
+                return false;
+
+            if (Version::Http10 == request.version_)
+                return false;
+
+            std::string temp = std::string(sv.data(), sv.size());
+            for (char& c : temp)
+                c = qinmo::toLower(c);
+
+            if (temp != "chunked")
+                return false;
+
+            request.frame_ = BodyFrame::Chunked;
+        }
+        else if (hasLength)
+        {
+            if (!headers.getSingle("content-length", sv))
+                return false;
+
+            request.frame_ = BodyFrame::Length;
+            for (char c : sv)
+            {
+                if (!qinmo::isDigit(c))
+                    return false;
+            }
+
+            try { request.length_ = std::stoul(std::string(sv.data(), sv.size())); }
+            catch(...) { return false; }
+        }
+
+        return true;
+    }
+
+    bool verifyHeaders(Response& response) const
+    {
+        if (BodyFrame::Chunked == response.frame_)
+        {
+            if (Version::Http10 == response.version_)
+                return false;
+        }
+        else if (BodyFrame::Length == response.frame_)
+        {
+            ;
+        }
+        else if (BodyFrame::CloseDelimited == response.frame_)
+        {
+            if (response.isKeepAlive_)
+                return false;
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+
+
     bool isValidFieldName(qinmo::StringView sv) const
     {
         for (const char c : sv)
@@ -138,6 +211,11 @@ public:
         }
 
         return true;
+    }
+
+    bool isValidStateMessageChar(char c) const
+    {
+        return c < 0 || '\t' == c || (' ' <= c && 127 > c);
     }
 };
 } // namespace qinmo::net::http

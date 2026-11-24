@@ -1,8 +1,6 @@
 #pragma once
 
 #include "qinmo/net/ReactorTcpServer.h"
-#include "qinmo/net/http/Request.h"
-#include "qinmo/net/http/Response.h"
 #include "qinmo/net/http/HttpParse.h"
 
 namespace qinmo::net
@@ -128,11 +126,6 @@ private:
     bool isValid(Method method) const;
     bool isValid(Version version) const;
     bool isValid(StateCode stateCode) const;
-
-    bool validStateMessageChar(char c);
-    /// @brief verify whether the request headers is valid
-    bool verifyRequestHeader();
-    bool verifyResponseHeader();
 
     Request request_;
     Response response_;

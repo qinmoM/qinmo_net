@@ -85,7 +85,7 @@ bool Context::resSetStateMessage(qinmo::StringView sv)
 
     for (char c : sv)
     {
-        if (!validStateMessageChar(c))
+        if (!parse_.isValidStateMessageChar(c))
             return false;
     }
 
@@ -145,7 +145,7 @@ bool Context::resSend(qinmo::StringView sv)
     else if (Response::State::Init == response_.state_)
     {
         // fill default values and verify header
-        if (!fillDefault() && !verifyResponseHeader())
+        if (!fillDefault() && !parse_.verifyHeaders(response_))
             return false;
 
         if (BodyFrame::Length == response_.frame_)
@@ -200,7 +200,7 @@ bool Context::resEnd()
     if (Response::State::Init == response_.state_)
     {
         // fill default values and verify header
-        if (!fillDefault() && !verifyResponseHeader())
+        if (!fillDefault() && !parse_.verifyHeaders(response_))
             return false;
 
         if (BodyFrame::Length == response_.frame_)
@@ -364,7 +364,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
             // end of header
             if (0 == pos)
             {
-                if (!verifyRequestHeader())
+                if (!parse_.verifyHeaders(request_))
                 {
                     handle = ServerHandle::Close;
                     break;
@@ -716,82 +716,5 @@ bool Context::isValid(StateCode stateCode) const
         default:
             return false;
     }
-}
-
-
-
-bool Context::validStateMessageChar(char c)
-{
-    return c < 0 || '\t' == c || (' ' <= c && 127 > c);
-}
-
-bool Context::verifyRequestHeader()
-{
-    Headers& headers = request_.headers_;
-
-    qinmo::StringView sv;
-    bool hasLength = headers.has("content-length");
-    bool hasChunked = headers.has("transfer-encoding");
-    if (hasChunked && hasLength)
-        return false;
-
-    if (hasChunked)
-    {
-        if (!headers.getSingle("transfer-encoding", sv))
-            return false;
-
-        if (Version::Http10 == request_.version_)
-            return false;
-
-        std::string temp = std::string(sv.data(), sv.size());
-        for (char& c : temp)
-            c = qinmo::toLower(c);
-
-        if (temp != "chunked")
-            return false;
-
-        request_.frame_ = BodyFrame::Chunked;
-    }
-    else if (hasLength)
-    {
-        if (!headers.getSingle("content-length", sv))
-            return false;
-
-        request_.frame_ = BodyFrame::Length;
-        for (char c : sv)
-        {
-            if (!qinmo::isDigit(c))
-                return false;
-        }
-
-        try { request_.length_ = std::stoul(std::string(sv.data(), sv.size())); }
-        catch(...) { return false; }
-    }
-
-    return true;
-}
-
-bool Context::verifyResponseHeader()
-{
-    if (BodyFrame::Chunked == response_.frame_)
-    {
-        if (Version::Http10 == response_.version_)
-            return false;
-    }
-    else if (BodyFrame::Length == response_.frame_)
-    {
-        ;
-    }
-    else if (BodyFrame::CloseDelimited == response_.frame_)
-    {
-        if (response_.isKeepAlive_)
-            return false;
-    }
-    else
-    {
-        return false;
-    }
-
-    return true;
 }
 } // namespace qinmo::net::http
