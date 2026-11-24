@@ -280,27 +280,30 @@ void ReactorTcpConnection::setTcpNoDelay(bool enable)
 
 void ReactorTcpConnection::shutdown()
 {
-    if (RTcpConnState::Connected != state_ || RTcpConnState::Connecting != state_)
-        return;
-
-    state_ = RTcpConnState::Disconnecting;
     RTcpConnPtr self = shared_from_this();
     loop_->runInLoop(
         [self]() -> void
         {
+            if (RTcpConnState::Connected != self->state_ && RTcpConnState::Connecting != self->state_)
+                return;
+
+            self->state_ = RTcpConnState::Disconnecting;
             if (!self->channel_.isWrite())
                 self->sock_.shutdownWrite();
-        }
-    );
+        });
 }
 
 void ReactorTcpConnection::close()
 {
-    if (RTcpConnState::Connecting == state_ || RTcpConnState::Disconnected == state_)
-        return;
-
     RTcpConnPtr self = shared_from_this();
-    loop_->queueInLoop([self]() -> void { self->handleClose(); });
+    loop_->queueInLoop(
+        [self]() -> void
+        {
+            if (RTcpConnState::Connecting == self->state_ || RTcpConnState::Disconnected == self->state_)
+                return;
+
+            self->handleClose();
+        });
 }
 
 
@@ -385,7 +388,7 @@ void ReactorTcpConnection::handleWrite()
     }
 
     int save = 0;
-    ssize_t len = outputBuffer_.writeFd(sock_.getfd(), save);
+    outputBuffer_.writeFd(sock_.getfd(), save);
     if (save != 0)
     {
         if (EAGAIN != save && EWOULDBLOCK != save)
@@ -408,7 +411,7 @@ void ReactorTcpConnection::handleWrite()
     }
 
     if (RTcpConnState::Disconnecting == state_)
-        shutdown();
+        sock_.shutdownWrite();
 }
 
 void ReactorTcpConnection::handleClose()
