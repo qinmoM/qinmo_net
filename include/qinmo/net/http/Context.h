@@ -115,7 +115,7 @@ private:
     void serHandle(ServerHandle handle);
     bool responseError();
     void sendResponseHeaderByMode();
-    void fillDefault();
+    bool fillDefault();
     void sendBodyByMode(qinmo::StringView sv);
     std::string formatHeader() const;
 
@@ -133,6 +133,7 @@ private:
     bool validStateMessageChar(char c);
     /// @brief verify whether the request headers is valid
     bool verifyRequestHeader();
+    bool verifyResponseHeader();
 
     Request request_;
     Response response_;

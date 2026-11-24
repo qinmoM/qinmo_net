@@ -34,7 +34,8 @@ enum class BodyFrame
 {
     None,
     Length,
-    Chunked
+    Chunked,
+    CloseDelimited
 };
 
 } // namespace qinmo::net::http

@@ -139,8 +139,9 @@ bool Context::resSend(qinmo::StringView sv)
     }
     else if (Response::State::Init == response_.state_)
     {
-        // fill default values
-        fillDefault();
+        // fill default values and verify header
+        if (!fillDefault() && !verifyResponseHeader())
+            return false;
 
         if (BodyFrame::Length == response_.frame_)
         {
@@ -534,7 +535,7 @@ void Context::sendResponseHeaderByMode()
     conn_->send(formatHeader());
 }
 
-void Context::fillDefault()
+bool Context::fillDefault()
 {
     if (!isValid(response_.version_))
         response_.version_ = request_.version_;
@@ -543,7 +544,21 @@ void Context::fillDefault()
         response_.stateCode_ = StateCode::Code200;
 
     if (BodyFrame::None == response_.frame_)
-        response_.frame_ = BodyFrame::Chunked;
+    {
+        if (Version::Http10 == response_.version_)
+        {
+            if (response_.isKeepAlive_)
+                return false;
+
+            response_.frame_ = BodyFrame::CloseDelimited;
+        }
+        else
+        {
+            response_.frame_ = BodyFrame::Chunked;
+        }
+    }
+
+    return true;
 }
 
 void Context::sendBodyByMode(qinmo::StringView sv)
@@ -829,5 +844,23 @@ bool Context::verifyRequestHeader()
     }
 
     return true;
+}
+
+bool Context::verifyResponseHeader()
+{
+    if (BodyFrame::Chunked == response_.frame_)
+    {
+        if (Version::Http10 == response_.version_)
+            return false;
+    }
+    else if (BodyFrame::Length == response_.frame_)
+    {
+        ;
+    }
+    else
+    {
+        if (Version::Http11 == response_.version_ && response_.isKeepAlive_)
+            return false;
+    }
 }
 } // namespace qinmo::net::http
