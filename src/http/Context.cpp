@@ -225,8 +225,8 @@ bool Context::resEnd()
             // build and send response header
             sendResponseHeaderByMode();
 
-            // close connection
-            conClose();
+            // shutdown connection
+            response_.shutdownAfterWrite_ = true;
         }
     }
     else if (Response::State::HeadersSent == response_.state_)
@@ -244,8 +244,8 @@ bool Context::resEnd()
         }
         else if (BodyFrame::CloseDelimited == response_.frame_)
         {
-            // close connection
-            conClose();
+            // shutdown connection
+            response_.shutdownAfterWrite_ = true;
         }
     }
 
@@ -272,6 +272,15 @@ bool Context::resSetChunked()
         return false;
 
     response_.frame_ = BodyFrame::Chunked;
+    return true;
+}
+
+bool Context::resSetCloseUnlimited()
+{
+    if (Response::State::Init != response_.state_)
+        return false;
+
+    response_.frame_ = BodyFrame::CloseDelimited;
     return true;
 }
 
@@ -906,6 +915,10 @@ bool Context::verifyResponseHeader()
     {
         if (response_.isKeepAlive_)
             return false;
+    }
+    else
+    {
+        return false;
     }
 
     return true;

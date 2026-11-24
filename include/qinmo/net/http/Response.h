@@ -28,5 +28,6 @@ struct Response
     std::size_t currLength_ = 0;
     bool isSetKeepAlive_ = false;
     bool isKeepAlive_ = false;
+    bool shutdownAfterWrite_ = false;
 };
 } // namespace qinmo::net::http

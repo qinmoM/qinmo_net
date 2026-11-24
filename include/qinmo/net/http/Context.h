@@ -39,9 +39,9 @@ public:
 /*
         context-related
 */
-    /// @brief close this connection
+    /// @brief Close this connection
     void conClose();
-    /// @return return true if connect will be close
+    /// @return Return true if connect will be close
     bool conShouldClose() const;
 
 
@@ -52,12 +52,12 @@ public:
     Version reqVersion() const;
     std::string reqPath() const;
     std::string reqQuery() const;
-    /// @return return true if the `name` existed
+    /// @return Return true if the `name` existed
     bool reqHasHeader(qinmo::StringView name) const;
     /// @param nameToValue input the field `name`, output the field `value` if return true
-    /// @return return true if the field name exists and occurs once only
+    /// @return Return true if the field name exists and occurs once only
     bool reqSingleHeader(qinmo::StringView& nameToValue) const;
-    /// @return all of value by 'name' parameter
+    /// @return All of value by 'name' parameter
     std::vector<qinmo::StringView> reqAllHeaders(qinmo::StringView name) const;
     qinmo::StringView reqBody() const;
 
@@ -65,41 +65,46 @@ public:
 /*
         response-related
 */
-    /// @note only be used before calling `resSend()`
+    /// @note Only be used before calling `resSend()`
     bool resSetVersion(Version version);
-    /// @note only be used before calling `resSend()`
+    /// @note Only be used before calling `resSend()`
     bool resSetStateCode(StateCode stateCode);
-    /// @note only be used before calling `resSend()`
+    /// @note Only be used before calling `resSend()`
     bool resSetStateMessage(qinmo::StringView sv);
-    /// @note only be used before calling `resSend()`
-    /// @note the following names are disallowed:
+    /// @note Only be used before calling `resSend()`
+    /// @note The following names are disallowed:
     /// @note - `Content-Length`/`Transfer-Encoding` : use `resSetLength()`/`resSetChunked()` instead
     /// @note - `Connection` : use `resSetKeepAlive()` instead
-    /// @return return false if the  name or value contains invalid characters  or  any disallowed name
+    /// @return Return false if the  name or value contains invalid characters  or  any disallowed name
     bool resSetHeader(qinmo::StringView name, qinmo::StringView value);
 
-    /// @brief send part-body
-    /// @note the first call, implicitly sends response header
-    /// @note auto-assemble CRTL and size in chunked mode
-    /// @note do not send 0-byte data, Use `resEnd()` to send the terminator in chunked mode
-    /// @note only be used before calling `resEnd()`
+    /// @brief Send part-body
+    /// @note The first call, implicitly sends response header
+    /// @note Auto-assemble CRTL and size in chunked mode
+    /// @note Do not send 0-byte data, Use `resEnd()` to send the terminator in chunked mode
+    /// @note Only be used before calling `resEnd()`
     bool resSend(qinmo::StringView sv);
-    /// @brief used to send the terminator in chunked mode; check whether the length is sufficient in length mode
-    /// @note the first call without call `resSend()`, implicitly sends response header
-    /// @note must call this to terminate even in the length mode
+    /// @brief Used to send the terminator in Chunked mode; check whether the length is sufficient in Length mode; shutdown connection in Unlimited mode
+    /// @note The first call without call `resSend()`, implicitly sends response header
+    /// @note Must call this to terminate even in the length mode
     bool resEnd();
 
-    /// @brief change to `Content-Length` mode
-    /// @param num length of all data
-    /// @note only call this before `resSend()`
-    /// @note auto-write `Content-Length` to header
+    /// @brief Change to `Content-Length` mode
+    /// @param num Length of all data
+    /// @note Only call this before `resSend()`
+    /// @note Auto-write `Content-Length` to header
     bool resSetLength(std::size_t num);
-    /// @brief change to `Transfer-Encoding:chunked` mode
-    /// @note only call this before `resSend()`
-    /// @note auto-write `Transfer-Encoding: chunked` to response header
+    /// @brief Change to `Transfer-Encoding:chunked` mode
+    /// @note Only call this before `resSend()`
+    /// @note Auto-write `Transfer-Encoding: chunked` to response header
     bool resSetChunked();
-    /// @brief determine whether keep-alive
-    /// @note auto-write `Connection` to response header
+    /// @brief Change to `Unlimited` mode: send body indefinitely until the connection is closed to indicate completion
+    /// @note Only available in `Connection: close`
+    /// @note Only call this before `resSend()`
+    /// @note Do not write `Transfer-Encoding` or `Content-Length` to response header
+    bool resSetCloseUnlimited();
+    /// @brief Determine whether keep-alive
+    /// @note Auto-write `Connection` to response header
     bool resSetKeepAlive(bool isKeepAlive = true);
 
 public:

@@ -103,6 +103,13 @@ void Server::connect(const RTcpConnPtr& conn)
                 QINMO_DEBUG("enter Response func, fd=", conn->getfd());
                 context.isWaterMark_ = false;
 
+                if (context.response_.shutdownAfterWrite_)
+                {
+                    QINMO_DEBUG("shutdown and quit Response func, fd=", conn->getfd());
+                    context.serHandle(Context::ServerHandle::Shutdown);
+                    return handleConnect(conn, context);
+                }
+
                 while (!context.isWaterMark_
                     && Response::State::HeadersSent == context.response_.state_
                     && Request::ParseState::Error != context.request_.state_)
@@ -111,6 +118,21 @@ void Server::connect(const RTcpConnPtr& conn)
                     handleConnect(conn, context);
                 }
 
+                QINMO_DEBUG("quit Response func, fd=", conn->getfd());
+            });
+    }
+    else
+    {
+        conn->setWriteCompleteFunc(
+            [this, &context](const RTcpConnPtr& conn) -> void
+            {
+                QINMO_DEBUG("enter Response func, fd=", conn->getfd());
+                if (context.response_.shutdownAfterWrite_)
+                {
+                    QINMO_DEBUG("shutdown and quit Response func, fd=", conn->getfd());
+                    context.serHandle(Context::ServerHandle::Shutdown);
+                    return handleConnect(conn, context);
+                }
                 QINMO_DEBUG("quit Response func, fd=", conn->getfd());
             });
     }
