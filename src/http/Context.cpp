@@ -199,6 +199,10 @@ bool Context::resEnd()
 
     if (Response::State::Init == response_.state_)
     {
+        // fill default values and verify header
+        if (!fillDefault() && !verifyResponseHeader())
+            return false;
+
         if (BodyFrame::Length == response_.frame_)
         {
             // check whether the length is not equal to specified value
@@ -276,6 +280,7 @@ bool Context::resSetKeepAlive(bool isKeepAlive)
     if (Response::State::Init != response_.state_)
         return false;
 
+    response_.isSetKeepAlive_ = true;
     response_.isKeepAlive_ = isKeepAlive;
     return true;
 }
@@ -571,6 +576,12 @@ bool Context::fillDefault()
 
     if (!isValid(response_.stateCode_))
         response_.stateCode_ = StateCode::Code200;
+
+    if (!response_.isSetKeepAlive_)
+    {
+        response_.isSetKeepAlive_ = true;
+        response_.isKeepAlive_ = (Version::Http11 == response_.version_);
+    }
 
     if (BodyFrame::None == response_.frame_)
     {

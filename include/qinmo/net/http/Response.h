@@ -26,6 +26,7 @@ struct Response
     BodyFrame frame_ = BodyFrame::None;
     std::size_t length_ = 0;
     std::size_t currLength_ = 0;
+    bool isSetKeepAlive_ = false;
     bool isKeepAlive_ = false;
 };
 } // namespace qinmo::net::http
