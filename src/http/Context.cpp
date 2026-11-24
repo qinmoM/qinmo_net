@@ -95,7 +95,7 @@ bool Context::resSetStateMessage(qinmo::StringView sv)
 
 bool Context::resSetHeader(qinmo::StringView name, qinmo::StringView value)
 {
-    if (Response::State::Init != response_.state_ || !isValidFieldName(name) || !isValidFieldValue(value))
+    if (Response::State::Init != response_.state_ || !parse_.isValidFieldName(name) || !parse_.isValidFieldValue(value))
         return false;
 
     std::string n(name.data(), name.size());
@@ -320,7 +320,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                 break;
 
             // parse failed
-            if (!parseRequestLine(sv.subview(0, pos)))
+            if (!parse_.parseRequestLine(sv.subview(0, pos), request_.method_, request_.path_, request_.query_, request_.version_))
             {
                 request_.state_ = Request::ParseState::Error;
                 handle = ServerHandle::Close;
@@ -348,7 +348,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                 break;
 
             // parse headers
-            if (0 != pos && !parseHeader(sv.subview(0, pos)))
+            if (0 != pos && !parse_.parseHeader(sv.subview(0, pos), request_.headers_))
             {
                 request_.state_ = Request::ParseState::Error;
                 handle = ServerHandle::Close;
@@ -716,135 +716,6 @@ bool Context::isValid(StateCode stateCode) const
         default:
             return false;
     }
-}
-
-bool Context::isValidFieldName(qinmo::StringView sv) const
-{
-    for (const char c : sv)
-    {
-        if (!Headers::isTokenChar(c))
-            return false;
-    }
-
-    return true;
-}
-
-bool Context::isValidFieldValue(qinmo::StringView sv) const
-{
-    for (const char c : sv)
-    {
-        if (!Headers::isValidValue(static_cast<unsigned char>(c)))
-            return false;
-    }
-
-    return true;
-}
-
-
-
-
-bool Context::parseRequestLine(qinmo::StringView sv)
-{
-    Method method = Method::Unknown;
-    qinmo::StringView path = "";
-    qinmo::StringView query = "";
-    Version version = Version::Unknown;
-    qinmo::StringView temp;
-
-    std::size_t pos = sv.find(' ');
-    if (qinmo::StringView::npos == pos || 0 == pos)
-        return false;
-
-    temp = sv.subview(0, pos);
-    sv.remove_prefix(pos + 1);
-    if (!sv.empty() && ' ' == sv[0])
-        return false;
-
-    // parse method
-    if ("GET" == temp)
-        method = Method::Get;
-    else if ("POST" == temp)
-        method = Method::Post;
-    else if ("HEAD" == temp)
-        method = Method::Head;
-
-    if (method == Method::Unknown)
-        return false;
-
-
-    pos = sv.find(' ');
-    if (qinmo::StringView::npos == pos || 0 == pos)
-        return false;
-
-    temp = sv.subview(0, pos);
-    sv.remove_prefix(pos + 1);
-
-    // parse path and query
-    std::size_t decollator = temp.find('?');
-    if (qinmo::StringView::npos == decollator)
-    {
-        path = temp;
-    }
-    else
-    {
-        path = qinmo::StringView(temp.data(), decollator);
-        query = qinmo::StringView(temp.data() + decollator + 1, temp.size() - decollator - 1);
-    }
-
-
-    pos = sv.find(' ');
-    if (qinmo::StringView::npos != pos || 8 != sv.size())
-        return false;
-
-    temp = sv;
-
-    // parse version
-    if ("HTTP/1.0" == temp)
-        version = Version::Http10;
-    else if ("HTTP/1.1" == temp)
-        version = Version::Http11;
-
-    if (version == Version::Unknown)
-        return false;
-
-    request_.method_ = method;
-    request_.path_ = std::string(path.data(), path.size());
-    request_.query_ = std::string(query.data(), query.size());
-    request_.version_ = version;
-    return true;
-}
-
-bool Context::parseHeader(qinmo::StringView sv)
-{
-    std::size_t pos = sv.find(':');
-    if (qinmo::StringView::npos == pos || 0 == pos)
-        return false;
-
-    qinmo::StringView name = sv.subview(0, pos);
-    qinmo::StringView value = sv.subview(pos + 1);
-
-    // -- name --
-    if (!isValidFieldName(name))
-        return false;
-
-    // -- value --
-    pos = value.find_first_not_of(" \t");
-    if (qinmo::StringView::npos == pos)
-        pos = value.size();
-
-    value.remove_prefix(pos);
-
-    if (!value.empty())
-    {
-        pos = value.find_last_not_of(" \t");
-        value.remove_suffix(value.size() - pos - 1);
-    }
-
-    if (!isValidFieldValue(value))
-        return false;
-
-    request_.headers_.add(name, value);
-    return true;
 }
 
 

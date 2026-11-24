@@ -3,6 +3,7 @@
 #include "qinmo/net/ReactorTcpServer.h"
 #include "qinmo/net/http/Request.h"
 #include "qinmo/net/http/Response.h"
+#include "qinmo/net/http/HttpParse.h"
 
 namespace qinmo::net
 {
@@ -127,13 +128,6 @@ private:
     bool isValid(Method method) const;
     bool isValid(Version version) const;
     bool isValid(StateCode stateCode) const;
-    bool isValidFieldName(qinmo::StringView sv) const;
-    bool isValidFieldValue(qinmo::StringView sv) const;
-
-    /// @return false if parsing error
-    /// @note strict matching
-    bool parseRequestLine(qinmo::StringView sv);
-    bool parseHeader(qinmo::StringView sv);
 
     bool validStateMessageChar(char c);
     /// @brief verify whether the request headers is valid
@@ -143,6 +137,7 @@ private:
     Request request_;
     Response response_;
     qinmo::net::RTcpConnPtr conn_;
+    HttpParse parse_;
 
     ServerHandle handle_ = ServerHandle::None;
     const bool isSaveBody_;
