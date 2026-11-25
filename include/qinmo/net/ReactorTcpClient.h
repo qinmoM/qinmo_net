@@ -14,7 +14,9 @@ class ReactorTcpClientCore;
 class ReactorTcpClient
 {
 public:
-    ReactorTcpClient(EventLoop* loop, const InetAddr& serverAddr);
+    /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
+    /// @note you must be manually call shutdown in `WriteCompleteFunc` or `PeerShutdownFunc` if `isKeepWritingFunc` is true
+    ReactorTcpClient(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting = false);
 
     ReactorTcpClient(const ReactorTcpClient&) = delete;
     ReactorTcpClient& operator=(const ReactorTcpClient&) = delete;
@@ -37,6 +39,7 @@ public:
     void setDisconnectFunc(const DisconnectFunc& f);
     void setMessageFunc(const MessageFunc& f);
     void setWriteCompleteFunc(const WriteCompleteFunc& f);
+    void setPeerShutdownFunc(const PeerShutdownFunc& f);
 
 private:
     std::shared_ptr<detail::ReactorTcpClientCore> core_;
@@ -53,7 +56,7 @@ class ReactorTcpClientCore
     : public std::enable_shared_from_this<ReactorTcpClientCore>
 {
 public:
-    ReactorTcpClientCore(EventLoop* loop, const InetAddr& serverAddr);
+    ReactorTcpClientCore(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting);
     ~ReactorTcpClientCore();
 
     ReactorTcpClientCore(const ReactorTcpClientCore&) = delete;
@@ -77,6 +80,7 @@ public:
     void setDisconnectFunc(const DisconnectFunc& f);
     void setMessageFunc(const MessageFunc& f);
     void setWriteCompleteFunc(const WriteCompleteFunc& f);
+    void setPeerShutdownFunc(const PeerShutdownFunc& f);
 
 private:
     void handleWrite();
@@ -111,9 +115,12 @@ private:
     DisconnectFunc disconnectFunc_;
     MessageFunc messageFunc_;
     WriteCompleteFunc writeCompleteFunc_;
+    PeerShutdownFunc peerShutdownFunc_;
 
     std::unique_ptr<Channel> channel_;
     RTcpConnPtr connection_;
+
+    const bool isKeepWriting_;
 
 };
 } // namespace detail

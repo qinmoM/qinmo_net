@@ -5,8 +5,8 @@
 namespace qinmo::net
 {
 
-ReactorTcpClient::ReactorTcpClient(EventLoop* loop, const InetAddr& serverAddr)
-    : core_(std::make_shared<detail::ReactorTcpClientCore>(loop, serverAddr))
+ReactorTcpClient::ReactorTcpClient(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting)
+    : core_(std::make_shared<detail::ReactorTcpClientCore>(loop, serverAddr, isKeepWriting))
 { }
 
 void ReactorTcpClient::connect()
@@ -68,13 +68,18 @@ void ReactorTcpClient::setWriteCompleteFunc(const WriteCompleteFunc& f)
     return core_->setWriteCompleteFunc(f);
 }
 
+void ReactorTcpClient::setPeerShutdownFunc(const PeerShutdownFunc& f)
+{
+    return core_->setPeerShutdownFunc(f);
+}
+
 
 
 
 namespace detail
 {
 
-ReactorTcpClientCore::ReactorTcpClientCore(EventLoop* loop, const InetAddr& serverAddr)
+ReactorTcpClientCore::ReactorTcpClientCore(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting)
     : loop_(loop)
     , serverAddr_(serverAddr)
     , state_(ClientState::kDisconnect)
@@ -85,6 +90,7 @@ ReactorTcpClientCore::ReactorTcpClientCore(EventLoop* loop, const InetAddr& serv
     , messageFunc_(detail::defaultFuncMessage)
     , writeCompleteFunc_(detail::defaultFuncConn)
     , channel_(nullptr)
+    , isKeepWriting_(isKeepWriting)
 {
     QINMO_INFO("ReactorTcpClientCore create.");
 }
@@ -208,6 +214,11 @@ void ReactorTcpClientCore::setMessageFunc(const MessageFunc& f)
 void ReactorTcpClientCore::setWriteCompleteFunc(const WriteCompleteFunc& f)
 {
     writeCompleteFunc_ = f;
+}
+
+void ReactorTcpClientCore::setPeerShutdownFunc(const PeerShutdownFunc& f)
+{
+    peerShutdownFunc_ = f;
 }
 
 
@@ -345,6 +356,7 @@ void ReactorTcpClientCore::newConnect()
     conn->setDisconnectFunc(disconnectFunc_);
     conn->setMessageFunc(messageFunc_);
     conn->setWriteCompleteFunc(writeCompleteFunc_);
+    conn->setPeerShutdownFunc(peerShutdownFunc_);
     std::weak_ptr<ReactorTcpClientCore> weakSelf = shared_from_this();
     conn->setCloseFunc(
         [weakSelf]() -> void

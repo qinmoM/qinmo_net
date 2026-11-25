@@ -139,6 +139,7 @@ void ReactorTcpServer::newConnect(Timestamp time)
     conn->setDisconnectFunc(disconnect_);
     conn->setMessageFunc(message_);
     conn->setWriteCompleteFunc(writeComplete_);
+    conn->setPeerShutdownFunc(peerShutdown_);
     std::weak_ptr<ReactorTcpConnection> weakConn = conn;
     conn->setCloseFunc(
         [this, weakConn]() -> void
