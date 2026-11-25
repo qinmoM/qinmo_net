@@ -124,6 +124,26 @@ public:
         Headers& headers = request.headers_;
 
         qinmo::StringView sv;
+
+        // Connection
+        if (headers.has("Connection"))
+        {
+            if (!headers.getSingle("Connection", sv))
+                return false;
+
+            std::string temp(sv.data(), sv.size());
+            for (char& c : temp)
+                c = qinmo::toLower(c);
+
+            if ("close" == sv)
+                request.isKeepAlive_ = false;
+            else if ("keep-alive")
+                request.isKeepAlive_ = true;
+            else
+                return false;
+        }
+
+        // mode
         bool hasLength = headers.has("content-length");
         bool hasChunked = headers.has("transfer-encoding");
         if (hasChunked && hasLength)
@@ -160,6 +180,13 @@ public:
 
             try { request.length_ = std::stoul(std::string(sv.data(), sv.size())); }
             catch(...) { return false; }
+        }
+        else
+        {
+            if (request.isKeepAlive_)
+                return false;
+
+            request.frame_ = BodyFrame::CloseDelimited;
         }
 
         return true;

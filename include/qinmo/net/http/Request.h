@@ -33,5 +33,6 @@ struct Request
     std::size_t targetCount_ = 0;
     std::size_t currCount_ = 0;
     bool isDigit_ = true;
+    bool isKeepAlive_ = false;
 };
 } // namespace qinmo::net::http
