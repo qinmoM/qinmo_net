@@ -21,13 +21,13 @@ void defaultFuncMessage(const RTcpConnPtr& conn, PacketBuffer& input, Timestamp)
     input.retrieveAll(str);
     QINMO_INFO("Default Message fd = ", conn->getfd(), " receive: ", str);
 }
-void defaultFuncWater(const RTcpConnPtr& conn, std::size_t) { }
+void defaultFuncWater(const RTcpConnPtr&, std::size_t) { }
 void defaultFuncClose() { }
 } // namespace detail
 
 
 
-ReactorTcpConnection::ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr)
+ReactorTcpConnection::ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting)
     : loop_(loop)
     , sock_(std::move(sock))
     , channel_(loop, sock_.getfd())
@@ -39,7 +39,10 @@ ReactorTcpConnection::ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, c
     , writeCompleteFunc_(detail::defaultFuncConn)
     , highWaterMarkFunc_(detail::defaultFuncWater)
     , closeFunc_(detail::defaultFuncClose)
+    , peerShutdownFunc_(detail::defaultFuncConn)
     , state_(RTcpConnState::Connecting)
+    , isPeerShutdown_(false)
+    , isKeepWriting_(isKeepWriting)
     , waterMark_(64 * 1024)
     , inputBuffer_(0)
     , outputBuffer_(0)
@@ -289,7 +292,11 @@ void ReactorTcpConnection::shutdown()
 
             self->state_ = RTcpConnState::Disconnecting;
             if (!self->channel_.isWrite())
+            {
                 self->sock_.shutdownWrite();
+                if (self->isKeepWriting_ && self->isPeerShutdown_)
+                    self->handleClose();
+            }
         });
 }
 
@@ -369,7 +376,17 @@ void ReactorTcpConnection::handleRead(Timestamp time)
     }
     else if (0 == len)
     {
-        handleClose();
+        isPeerShutdown_ = true;
+        if (peerShutdownFunc_)
+            peerShutdownFunc_(shared_from_this());
+
+        if (!isKeepWriting_)
+            return handleClose();
+
+        channel_.disableRead();
+
+        if (RTcpConnState::Disconnecting == state_)
+            return handleClose();
     }
     else
     {
@@ -411,7 +428,11 @@ void ReactorTcpConnection::handleWrite()
     }
 
     if (RTcpConnState::Disconnecting == state_)
+    {
         sock_.shutdownWrite();
+        if (isKeepWriting_ && isPeerShutdown_)
+            handleClose();
+    }
 }
 
 void ReactorTcpConnection::handleClose()

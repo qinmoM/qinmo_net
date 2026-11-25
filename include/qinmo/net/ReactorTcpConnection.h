@@ -36,6 +36,8 @@ using WriteCompleteFunc = std::function<void(const RTcpConnPtr&)>;
 using MessageFunc = std::function<void(const RTcpConnPtr&, PacketBuffer&, Timestamp)>;
 /// @brief send buffer full callback
 using HighWaterMarkFunc = std::function<void(const RTcpConnPtr&, std::size_t)>;
+/// @brief peer shutdown connection
+using PeerShutdownFunc = std::function<void(const RTcpConnPtr&)>;
 
 /// @brief close callback
 /// @warning for intarnal use only, do NOT use it from outside the library
@@ -59,7 +61,9 @@ class ReactorTcpConnection
     : public std::enable_shared_from_this<ReactorTcpConnection>
 {
 public:
-    ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr);
+    /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
+    /// @note you must be manually call shutdown in `WriteComplete` or `PeerShutdownFunc` if `isKeepWritingFunc` is true
+    ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting = false);
     ~ReactorTcpConnection();
 
     ReactorTcpConnection(const ReactorTcpConnection&) = delete;
@@ -71,6 +75,7 @@ public:
 public:
     int getfd() const;
     bool getIsConnect() const;
+    bool getIsPeerShutdown() const;
     EventLoop* getLoop() const;
     InetAddr getLocalAddr() const;
     InetAddr getPeerAddr() const;
@@ -97,6 +102,7 @@ public:
     void setWriteCompleteFunc(const WriteCompleteFunc& f);
     void setMessageFunc(const MessageFunc& f);
     void setHighWaterMarkFunc(std::size_t waterMark, const HighWaterMarkFunc& f);
+    void setPeerShutdownFunc(const PeerShutdownFunc& f);
     /// @warning internal use only
     void setCloseFunc(const CloseFunc& f);
 
@@ -106,8 +112,9 @@ private:
         Disconnected = 0,
         Connecting,
         Connected,
-        Disconnecting
+        Disconnecting       // when local shutdown
     };
+
     qinmo::StringView getStateStr() const;
     void sendInLoop(qinmo::StringView sv);
 
@@ -121,6 +128,8 @@ private:
 private:
     EventLoop* loop_;
     RTcpConnState state_;
+    bool isPeerShutdown_;
+    bool isKeepWriting_;
 
     TcpConnect sock_;
     Channel channel_;
@@ -133,6 +142,7 @@ private:
     WriteCompleteFunc writeCompleteFunc_;
     HighWaterMarkFunc highWaterMarkFunc_;
     CloseFunc closeFunc_;
+    PeerShutdownFunc peerShutdownFunc_;
     std::size_t waterMark_;
 
     PacketBuffer inputBuffer_;
