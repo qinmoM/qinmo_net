@@ -503,6 +503,18 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                     }
                 }
             }
+            else if (BodyFrame::CloseDelimited == request_.frame_)
+            {
+                std::string s;
+                buffer.retrieveAll(s);
+
+                // modify state
+                if (isSaveBody_)
+                    request_.body_.append(s);
+
+                if (message)
+                    message(*this, qinmo::StringView(s.data(), s.size()));
+            }
         }
         else
         {
@@ -589,7 +601,10 @@ bool Context::fillDefault()
     if (!response_.isSetKeepAlive_)
     {
         response_.isSetKeepAlive_ = true;
-        response_.isKeepAlive_ = (Version::Http11 == response_.version_);
+        if (!request_.headers_.has("Connection"))
+            response_.isKeepAlive_ = (Version::Http11 == response_.version_);
+        else
+            response_.isKeepAlive_ = request_.isKeepAlive_;
     }
 
     if (BodyFrame::None == response_.frame_)
