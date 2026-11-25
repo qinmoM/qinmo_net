@@ -350,7 +350,8 @@ void ReactorTcpClientCore::newConnect()
             loop_,
             std::move(sock),
             local,
-            peer
+            peer,
+            isKeepWriting_
         );
     conn->setConnectFunc(connectFunc_);
     conn->setDisconnectFunc(disconnectFunc_);

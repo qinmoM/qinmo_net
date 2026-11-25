@@ -298,6 +298,7 @@ void ReactorTcpConnection::shutdown()
             self->state_ = RTcpConnState::Disconnecting;
             if (!self->channel_.isWrite())
             {
+                QINMO_DEBUG("shutdown in shutdown.");
                 self->sock_.shutdownWrite();
                 if (self->isKeepWriting_ && self->isPeerShutdown_)
                     self->handleClose();
@@ -390,13 +391,17 @@ void ReactorTcpConnection::handleRead(Timestamp time)
         if (peerShutdownFunc_)
             peerShutdownFunc_(shared_from_this());
 
+        QINMO_DEBUG("isKeepWriting: ", isKeepWriting_);
         if (!isKeepWriting_)
             return handleClose();
 
         channel_.disableRead();
 
         if (RTcpConnState::Disconnecting == state_)
+        {
+            QINMO_DEBUG("shutdown in handleRead");
             return handleClose();
+        }
     }
     else
     {
@@ -439,6 +444,7 @@ void ReactorTcpConnection::handleWrite()
 
     if (RTcpConnState::Disconnecting == state_)
     {
+        QINMO_DEBUG("shutdown in writeComplete");
         sock_.shutdownWrite();
         if (isKeepWriting_ && isPeerShutdown_)
             handleClose();

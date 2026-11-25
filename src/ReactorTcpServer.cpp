@@ -131,7 +131,8 @@ void ReactorTcpServer::newConnect(Timestamp time)
             subLoop,
             std::move(cli),
             localAddr,
-            peerAddr
+            peerAddr,
+            isKeepWriting_
         );
 
     rConnects_[tempfd] = conn;
