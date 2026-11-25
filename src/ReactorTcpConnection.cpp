@@ -81,6 +81,11 @@ bool ReactorTcpConnection::getIsConnect() const
     return state_ == RTcpConnState::Connected;
 }
 
+bool ReactorTcpConnection::getIsPeerShutdown() const
+{
+    return isPeerShutdown_;
+}
+
 EventLoop* ReactorTcpConnection::getLoop() const
 {
     return loop_;
@@ -314,22 +319,22 @@ void ReactorTcpConnection::close()
 }
 
 
-void ReactorTcpConnection::setConnectFunc(const ConnectFunc &f)
+void ReactorTcpConnection::setConnectFunc(const ConnectFunc& f)
 {
     connectFunc_ = f;
 }
 
-void ReactorTcpConnection::setDisconnectFunc(const DisconnectFunc &f)
+void ReactorTcpConnection::setDisconnectFunc(const DisconnectFunc& f)
 {
     disconnectFunc_ = f;
 }
 
-void ReactorTcpConnection::setWriteCompleteFunc(const WriteCompleteFunc &f)
+void ReactorTcpConnection::setWriteCompleteFunc(const WriteCompleteFunc& f)
 {
     writeCompleteFunc_ = f;
 }
 
-void ReactorTcpConnection::setMessageFunc(const MessageFunc &f)
+void ReactorTcpConnection::setMessageFunc(const MessageFunc& f)
 {
     messageFunc_ = f;
 }
@@ -340,9 +345,14 @@ void ReactorTcpConnection::setHighWaterMarkFunc(std::size_t waterMark, const Hig
     highWaterMarkFunc_ = f;
 }
 
-void ReactorTcpConnection::setCloseFunc(const CloseFunc &f)
+void ReactorTcpConnection::setCloseFunc(const CloseFunc& f)
 {
     closeFunc_ = f;
+}
+
+void ReactorTcpConnection::setPeerShutdownFunc(const PeerShutdownFunc& f)
+{
+    peerShutdownFunc_ = f;
 }
 
 qinmo::StringView ReactorTcpConnection::getStateStr() const

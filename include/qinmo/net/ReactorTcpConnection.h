@@ -62,7 +62,7 @@ class ReactorTcpConnection
 {
 public:
     /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
-    /// @note you must be manually call shutdown in `WriteComplete` or `PeerShutdownFunc` if `isKeepWritingFunc` is true
+    /// @note you must be manually call shutdown in `WriteCompleteFunc` or `PeerShutdownFunc` if `isKeepWritingFunc` is true
     ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting = false);
     ~ReactorTcpConnection();
 
