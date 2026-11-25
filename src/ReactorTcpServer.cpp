@@ -9,16 +9,18 @@ namespace qinmo
 namespace net
 {
 
-ReactorTcpServer::ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread, bool reusePort)
+ReactorTcpServer::ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread, bool reusePort, bool isKeepWriting)
     : loop_(loop)
     , threadPool_(new EventLoopThreadPool(loop, numThread))
     , connect_(detail::defaultFuncConn)
     , disconnect_(detail::defaultFuncConn)
     , message_(detail::defaultFuncMessage)
     , writeComplete_(detail::defaultFuncConn)
+    , peerShutdown_(detail::defaultFuncConn)
     , sock_(TcpListen::createNonBlockOrDie(listenAddr))
     , acceptChannel_(loop, sock_.getfd())
     , started_(false)
+    , isKeepWriting_(isKeepWriting)
     , numConn_(0)
 {
     QINMO_INFO("ReactorTcpServer create.");
@@ -74,6 +76,11 @@ void ReactorTcpServer::setMessageFunc(const MessageFunc& f)
 void ReactorTcpServer::setWriteCompleteFunc(const WriteCompleteFunc& f)
 {
     writeComplete_ = f;
+}
+
+void ReactorTcpServer::setPeerShutdownFunc(const PeerShutdownFunc& f)
+{
+    peerShutdown_ = f;
 }
 
 

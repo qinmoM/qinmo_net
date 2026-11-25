@@ -13,7 +13,9 @@ namespace net
 class ReactorTcpServer
 {
 public:
-    ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool reusePort = false);
+    /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
+    /// @note you must be manually call shutdown in `WriteCompleteFunc` or `PeerShutdownFunc` if `isKeepWritingFunc` is true
+    ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool reusePort = false, bool isKeepWriting = false);
     ~ReactorTcpServer();
 
     ReactorTcpServer(const ReactorTcpServer&) = delete;
@@ -32,6 +34,7 @@ public:
     void setDisconnectFunc(const DisconnectFunc& f);
     void setMessageFunc(const MessageFunc& f);
     void setWriteCompleteFunc(const WriteCompleteFunc& f);
+    void setPeerShutdownFunc(const PeerShutdownFunc& f);
 
 private:
     /// @brief create a new connect, and register to loop
@@ -49,11 +52,14 @@ private:
     DisconnectFunc disconnect_;
     MessageFunc message_;
     WriteCompleteFunc writeComplete_;
+    PeerShutdownFunc peerShutdown_;
 
     TcpListen sock_;
     Channel acceptChannel_;
     std::atomic<bool> started_;
     std::atomic<int> numConn_;
+
+    const bool isKeepWriting_;
 
 };
 } // namespace net
