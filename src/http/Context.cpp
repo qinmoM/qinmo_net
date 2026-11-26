@@ -227,6 +227,7 @@ bool Context::resEnd()
 
             // shutdown connection
             response_.shutdownAfterWrite_ = true;
+            conn_->send("");
         }
     }
     else if (Response::State::HeadersSent == response_.state_)
@@ -246,6 +247,7 @@ bool Context::resEnd()
         {
             // shutdown connection
             response_.shutdownAfterWrite_ = true;
+            conn_->send("");
         }
     }
 
