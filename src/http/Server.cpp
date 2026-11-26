@@ -5,7 +5,7 @@ namespace qinmo::net::http
 {
 
 Server::Server(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread, bool isSaveBody, std::size_t waterMark, bool reusePort)
-    : server_(loop, listenAddr, numThread, reusePort)
+    : server_(loop, listenAddr, numThread, reusePort, true)
     , isSaveBody_(isSaveBody)
     , waterMark_(waterMark)
 {
@@ -119,6 +119,25 @@ void Server::connect(const RTcpConnPtr& conn)
                 }
 
                 QINMO_DEBUG("quit Response func, fd=", conn->getfd());
+            });
+        conn->setPeerShutdownFunc(
+            [this, &context](const RTcpConnPtr& conn) -> void
+            {
+                if (BodyFrame::CloseDelimited == context.request_.frame_)
+                {
+                    context.request_.state_ = Request::ParseState::Complete;
+
+                    if (completeFunc_)
+                        completeFunc_(context);
+                }
+                else
+                {
+                    if (Request::ParseState::Complete != context.request_.state_)
+                    {
+                        context.serHandle(Context::ServerHandle::Close);
+                        return handleConnect(conn, context);
+                    }
+                }
             });
     }
     else
