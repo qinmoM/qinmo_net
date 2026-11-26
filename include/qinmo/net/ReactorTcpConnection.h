@@ -62,7 +62,7 @@ class ReactorTcpConnection
 {
 public:
     /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
-    /// @note you must be manually call shutdown in `WriteCompleteFunc` or `PeerShutdownFunc` if `isKeepWritingFunc` is true
+    /// @note you must be manually call shutdown in`PeerShutdownFunc`, or shutdown in `WriteCompleteFunc` that triggered by send
     ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting = false);
     ~ReactorTcpConnection();
 
@@ -75,6 +75,7 @@ public:
 public:
     int getfd() const;
     bool getIsConnect() const;
+    /// @return always return true after the peer shutdown
     bool getIsPeerShutdown() const;
     EventLoop* getLoop() const;
     InetAddr getLocalAddr() const;
@@ -89,11 +90,12 @@ public:
     TimerID timerRepeatAfter(double beginSeconds, double intervalSeconds, TimerConnFunc func);
     void timerCancel(TimerID id);
 
+    /// @note you can send empty string to trigger `WriteCompleteFunc` asynchronously
     void send(const std::string& str);
     void send(const PacketBuffer& buf);
 
     void setTcpNoDelay(bool enable);
-    /// @note do nothing when in write event
+    /// @note do nothing when in write event, exit on completion
     void shutdown();
     void close();
 
