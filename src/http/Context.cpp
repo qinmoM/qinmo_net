@@ -308,12 +308,12 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
     ServerHandle handle = ServerHandle::None;
     while (true)
     {
+        // obtain the current buffer data
+        qinmo::StringView sv;
+        buffer.peekAll(sv);
+
         if (Request::ParseState::RequestLine == request_.state_)
         {
-            // obtain the current buffer data
-            qinmo::StringView sv;
-            buffer.peekAll(sv);
-
             // check whether the end of request line has been reached
             std::size_t pos = sv.find("\r\n");
             if (qinmo::StringView::npos == pos)
@@ -338,10 +338,6 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
         }
         else if (Request::ParseState::Headers == request_.state_)
         {
-            // obtain the current buffer data
-            qinmo::StringView sv;
-            buffer.peekAll(sv);
-
             // check whether the end of request line has been reached
             std::size_t pos = sv.find("\r\n");
             if (qinmo::StringView::npos == pos)
@@ -387,9 +383,6 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
         }
         else if (Request::ParseState::Body == request_.state_)
         {
-            // obtain the current buffer data
-            qinmo::StringView sv;
-            buffer.peekAll(sv);
             if (sv.empty())
                 break;
 
