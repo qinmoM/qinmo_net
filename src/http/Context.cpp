@@ -114,7 +114,8 @@ bool Context::resSend(qinmo::StringView sv)
 {
     if (Response::State::Complete == response_.state_
         || Response::State::Error == response_.state_
-        || sv.empty())
+        || sv.empty()
+        || Method::Head == request_.method_)
         return false;
 
     if (Response::State::HeadersSent == response_.state_)
@@ -202,6 +203,19 @@ bool Context::resEnd()
         // fill default values and verify header
         if (!fillDefault() || !parse_.verifyHeaders(response_))
             return false;
+
+        // only send head if is HEAD request
+        if (Method::Head == request_.method_)
+        {
+            // build and send response header
+            sendResponseHeaderByMode();
+
+            // modify state
+            response_.state_ = Response::State::Complete;
+            checkKeepAlive(true);
+
+            return true;
+        }
 
         if (BodyFrame::Length == response_.frame_)
         {
