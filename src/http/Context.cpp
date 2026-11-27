@@ -371,8 +371,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                 if (headers)
                     headers(*this);
 
-                if (BodyFrame::None == request_.frame_
-                    || (BodyFrame::Length == request_.frame_ && 0 == request_.length_))
+                if (BodyFrame::Length == request_.frame_ && 0 == request_.length_)
                 {
                     request_.state_ = Request::ParseState::Complete;
 

@@ -85,6 +85,7 @@ project/
 git clone -b main --single-branch --recurse-submodules https://github.com/qinmoM/qinmo_net
 
 # method 2:
+git init
 git submodule add https://github.com/qinmoM/qinmo_net external/qinmo_net
 git submodule update --init --recursive
 ```
