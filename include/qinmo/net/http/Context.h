@@ -103,6 +103,7 @@ public:
     /// @note Do not write `Transfer-Encoding` or `Content-Length` to response header
     bool resSetCloseUnlimited();
     /// @brief Determine whether keep-alive
+    /// @note Only available without `Unlimited` mode
     /// @note Auto-write `Connection` to response header
     bool resSetKeepAlive(bool isKeepAlive = true);
 

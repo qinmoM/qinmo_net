@@ -145,7 +145,7 @@ bool Context::resSend(qinmo::StringView sv)
     else if (Response::State::Init == response_.state_)
     {
         // fill default values and verify header
-        if (!fillDefault() && !parse_.verifyHeaders(response_))
+        if (!fillDefault() || !parse_.verifyHeaders(response_))
             return false;
 
         if (BodyFrame::Length == response_.frame_)
@@ -200,7 +200,7 @@ bool Context::resEnd()
     if (Response::State::Init == response_.state_)
     {
         // fill default values and verify header
-        if (!fillDefault() && !parse_.verifyHeaders(response_))
+        if (!fillDefault() || !parse_.verifyHeaders(response_))
             return false;
 
         if (BodyFrame::Length == response_.frame_)
@@ -377,6 +377,8 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
 
                     if (complete)
                         complete(*this);
+
+                    checkKeepAlive(false);
                 }
             }
         }
@@ -428,7 +430,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                     std::string temp(sv.data(), pos);
                     for (char c : temp)
                     {
-                        if (!qinmo::isDigit(c))
+                        if (! (qinmo::isDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) )
                         {
                             request_.state_ = Request::ParseState::Error;
                             serHandle(ServerHandle::Close);
@@ -601,17 +603,10 @@ bool Context::fillDefault()
 
     if (BodyFrame::None == response_.frame_)
     {
-        if (Version::Http10 == response_.version_)
-        {
-            if (response_.isKeepAlive_)
-                return false;
+        if (Version::Http10 == response_.version_ && response_.isKeepAlive_)
+            return false;
 
-            response_.frame_ = BodyFrame::CloseDelimited;
-        }
-        else
-        {
-            response_.frame_ = BodyFrame::Chunked;
-        }
+        response_.frame_ = (Version::Http10 == response_.version_ ? BodyFrame::CloseDelimited : BodyFrame::Chunked);
     }
 
     return true;
@@ -638,15 +633,13 @@ void Context::sendBodyByMode(qinmo::StringView sv)
             oss << std::hex << sv.size() << "\r\n";
             str = oss.str();
         }
-        str += (std::string(sv.data(), sv.size()) + "\r\n");
+        if (!sv.empty())
+            str.append(sv.data(), sv.size());
+
+        str += "\r\n";
         conn_->send(str);
     }
-    else if (BodyFrame::Length == response_.frame_)
-    {
-        std::string str(sv.data(), sv.size());
-        conn_->send(str);
-    }
-    else if (BodyFrame::CloseDelimited == response_.frame_)
+    else if (BodyFrame::Length == response_.frame_ || BodyFrame::CloseDelimited == response_.frame_)
     {
         std::string str(sv.data(), sv.size());
         conn_->send(str);
