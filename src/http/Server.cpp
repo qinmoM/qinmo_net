@@ -139,6 +139,8 @@ void Server::connect(const RTcpConnPtr& conn)
 
                 if (completeFunc_)
                     completeFunc_(context);
+
+                context.checkKeepAlive(false);
             }
         });
 }

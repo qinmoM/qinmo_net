@@ -609,7 +609,9 @@ bool Context::fillDefault()
     if (!response_.isSetKeepAlive_)
     {
         response_.isSetKeepAlive_ = true;
-        if (!request_.headers_.has("Connection"))
+        if (BodyFrame::CloseDelimited == request_.frame_)
+            response_.isKeepAlive_ = false;
+        else if (!request_.headers_.has("Connection"))
             response_.isKeepAlive_ = (Version::Http11 == response_.version_);
         else
             response_.isKeepAlive_ = request_.isKeepAlive_;
