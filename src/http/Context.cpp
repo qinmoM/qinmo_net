@@ -226,8 +226,7 @@ bool Context::resEnd()
             sendResponseHeaderByMode();
 
             // shutdown connection
-            response_.shutdownAfterWrite_ = true;
-            conn_->send("");
+            conn_->shutdown();
         }
     }
     else if (Response::State::HeadersSent == response_.state_)
@@ -246,8 +245,7 @@ bool Context::resEnd()
         else if (BodyFrame::CloseDelimited == response_.frame_)
         {
             // shutdown connection
-            response_.shutdownAfterWrite_ = true;
-            conn_->send("");
+            conn_->shutdown();
         }
     }
 
