@@ -6,6 +6,7 @@
 namespace qinmo::net
 {
 
+/// @note do not use `CRTcpConnPtr` of other threads whitin the current thread, use it only within `TcpClient` and `TcpServer` callbacks.
 template <typename ContextType>
 class Contexts
 {
@@ -46,4 +47,8 @@ private:
     static thread_local std::unordered_map<const qinmo::net::ReactorTcpConnection*, ContextType> contexts_;
 
 };
+
+template <typename ContextType>
+thread_local std::unordered_map<const qinmo::net::ReactorTcpConnection*, ContextType> Contexts<ContextType>::contexts_;
+
 } // namespace qinmo::net
