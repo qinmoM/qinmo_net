@@ -42,6 +42,7 @@ public:
     void conClose();
     /// @return Return true if connect will be close
     bool conShouldClose() const;
+    const qinmo::net::CRTcpConnPtr conConnection() const { return conn_; }
 
 
 /*
@@ -123,10 +124,6 @@ private:
     bool fillDefault();
     void sendBodyByMode(qinmo::StringView sv);
     std::string formatHeader() const;
-
-    bool isValid(Method method) const;
-    bool isValid(Version version) const;
-    bool isValid(StateCode stateCode) const;
 
     Request request_;
     Response response_;
