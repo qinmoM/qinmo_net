@@ -25,7 +25,9 @@ enum class Method
     Unknown,
     Get,
     Post,
-    Head
+    Head,
+    Put,
+    Delete
 };
 
 

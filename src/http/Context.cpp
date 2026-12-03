@@ -374,6 +374,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
             // end of header
             if (0 == pos)
             {
+                // verify header
                 if (!parse_.verifyHeaders(request_))
                 {
                     handle = ServerHandle::Close;
@@ -385,6 +386,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                 if (headers)
                     headers(*this);
 
+                // handle for finish directly in length mode
                 if (BodyFrame::Length == request_.frame_ && 0 == request_.length_)
                 {
                     request_.state_ = Request::ParseState::Complete;
@@ -703,6 +705,8 @@ bool Context::isValid(Method method) const
         case Method::Get:
         case Method::Head:
         case Method::Post:
+        case Method::Put:
+        case Method::Delete:
             return true;
         default:
             return false;
