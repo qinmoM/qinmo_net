@@ -58,6 +58,18 @@ void Server::setResponseFunc(ResponseBodyFunc func)
 
 
 
+void Server::setConnectFunc(ConnectFunc func)
+{
+    connectFunc_ = std::move(func);
+}
+
+void Server::setDisconnectFunc(DisconnectFunc func)
+{
+    disconnectFunc_ = std::move(func);
+}
+
+
+
 void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
 {
     Context::ServerHandle handle = context.handle_;

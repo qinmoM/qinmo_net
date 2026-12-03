@@ -13,6 +13,9 @@ using RequestMessageFunc = MessageFunc;
 using RequestCompleteFunc = ContextFunc;
 using ResponseBodyFunc = ContextFunc;
 
+using ConnectFunc = ContextFunc;
+using DisconnectFunc = ContextFunc;
+
 
 
 class Server
@@ -39,6 +42,11 @@ public:
     /// @note Triggered when client headers has been received and buffer is ready
     void setResponseFunc(ResponseBodyFunc func);
 
+    /// @brief Triggered when client connect
+    void setConnectFunc(ConnectFunc func);
+    /// @brief Triggered when client disconnect
+    void setDisconnectFunc(DisconnectFunc func);
+
 private:
     void handleConnect(const RTcpConnPtr& conn, Context& context);
 
@@ -54,6 +62,9 @@ private:
     RequestMessageFunc messageFunc_;
     RequestCompleteFunc completeFunc_;
     ResponseBodyFunc bodyFunc_;
+
+    ConnectFunc connectFunc_;
+    DisconnectFunc disconnectFunc_;
 
     std::size_t waterMark_;
     bool isSaveBody_;
