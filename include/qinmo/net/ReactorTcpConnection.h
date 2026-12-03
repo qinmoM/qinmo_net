@@ -23,6 +23,7 @@ class ReactorTcpClientCore;
 
 
 using RTcpConnPtr = std::shared_ptr<ReactorTcpConnection>;
+using CRTcpConnPtr = std::shared_ptr<const ReactorTcpConnection>;
 
 /// @brief connecting callback
 using TimerConnFunc = std::function<void(const RTcpConnPtr&)>;
