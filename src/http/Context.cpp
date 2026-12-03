@@ -62,7 +62,7 @@ qinmo::StringView Context::reqBody() const
 
 bool Context::resSetVersion(Version version)
 {
-    if (Response::State::Init != response_.state_ || !isValid(version))
+    if (Response::State::Init != response_.state_ || !parse_.isValid(version))
         return false;
 
     response_.version_ = version;
@@ -71,7 +71,7 @@ bool Context::resSetVersion(Version version)
 
 bool Context::resSetStateCode(StateCode stateCode)
 {
-    if (Response::State::Init != response_.state_ || !isValid(stateCode))
+    if (Response::State::Init != response_.state_ || !parse_.isValid(stateCode))
         return false;
 
     response_.stateCode_ = stateCode;
@@ -602,10 +602,10 @@ void Context::sendResponseHeaderByMode()
 
 bool Context::fillDefault()
 {
-    if (!isValid(response_.version_))
+    if (!parse_.isValid(response_.version_))
         response_.version_ = request_.version_;
 
-    if (!isValid(response_.stateCode_))
+    if (!parse_.isValid(response_.stateCode_))
         response_.stateCode_ = StateCode::Code200;
 
     if (!response_.isSetKeepAlive_)
@@ -698,43 +698,4 @@ std::string Context::formatHeader() const
     return res;
 }
 
-bool Context::isValid(Method method) const
-{
-    switch (method)
-    {
-        case Method::Get:
-        case Method::Head:
-        case Method::Post:
-        case Method::Put:
-        case Method::Delete:
-            return true;
-        default:
-            return false;
-    }
-}
-
-bool Context::isValid(Version version) const
-{
-    switch (version)
-    {
-        case Version::Http10:
-        case Version::Http11:
-            return true;
-        default:
-            return false;
-    }
-}
-
-bool Context::isValid(StateCode stateCode) const
-{
-    switch (stateCode)
-    {
-        case StateCode::Code200:
-        case StateCode::Code400:
-        case StateCode::Code404:
-            return true;
-        default:
-            return false;
-    }
-}
 } // namespace qinmo::net::http

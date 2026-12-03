@@ -35,6 +35,10 @@ public:
             method = Method::Post;
         else if ("HEAD" == temp)
             method = Method::Head;
+        else if ("PUT" == temp)
+            method = Method::Put;
+        else if ("DELETE" == temp)
+            method = Method::Delete;
 
         if (method == Method::Unknown)
             return false;
@@ -244,5 +248,48 @@ public:
     {
         return c < 0 || '\t' == c || (' ' <= c && 127 > c);
     }
+
+
+
+    bool isValid(Method method) const
+    {
+        switch (method)
+        {
+            case Method::Get:
+            case Method::Head:
+            case Method::Post:
+            case Method::Put:
+            case Method::Delete:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    bool isValid(Version version) const
+    {
+        switch (version)
+        {
+            case Version::Http10:
+            case Version::Http11:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    bool isValid(StateCode stateCode) const
+    {
+        switch (stateCode)
+        {
+            case StateCode::Code200:
+            case StateCode::Code400:
+            case StateCode::Code404:
+                return true;
+            default:
+                return false;
+        }
+    }
+
 };
 } // namespace qinmo::net::http
