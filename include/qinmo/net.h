@@ -6,7 +6,7 @@
  *      Low-level                : SocketTCP & SocketUDP
  *      Common non-net utilities : println, StringView, Logger ...
  * 
- * @version 5.0.4
+ * @version 5.1.0
  * @author qinmoM
  * @github https://github.com/qinmoM/qinmo_net
  */
@@ -19,6 +19,7 @@
 #include <qinmo/net/ReactorTcpServer.h>
 #include <qinmo/net/ReactorTcpClient.h>
 #include <qinmo/net/EventLoop.h>
+#include <qinmo/net/Contexts.h>
 namespace qinmo::net
 {
 using TcpConnection = ReactorTcpConnection;
