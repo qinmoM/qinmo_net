@@ -155,10 +155,13 @@ void Server::connect(const RTcpConnPtr& conn)
                 context.checkKeepAlive(false);
             }
         });
+
+    connectFunc_(context);
 }
 
 void Server::disconnect(const RTcpConnPtr& conn)
 {
+    disconnectFunc_(contexts_.getContext(conn));
     contexts_.release(conn);
 }
 
