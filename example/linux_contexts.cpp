@@ -18,12 +18,14 @@ int main()
         {
             qinmo::println(conn->getPeerAddr().getIP(), ":", conn->getPeerAddr().getPort(), " connect.");
             fds.add(conn, conn->getfd());
+            // other.add(...);
         });
     server.setDisconnectFunc(
         [&fds](const qinmo::net::RTcpConnPtr& conn) -> void
         {
             qinmo::println(conn->getPeerAddr().getIP(), ":", conn->getPeerAddr().getPort(), " disconnect.");
             fds.release(conn);
+            // other.release(...);
         });
     server.setMessageFunc(
         [&fds](const qinmo::net::RTcpConnPtr& conn, qinmo::net::PacketBuffer& buffer, qinmo::Timestamp) -> void
