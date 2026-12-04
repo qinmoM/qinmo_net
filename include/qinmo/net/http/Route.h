@@ -58,7 +58,42 @@ public:
         : initialValue_(initialValue)
     { }
 
-    bool add(Method method, qinmo::StringView pattern, RouteType mappedValue);
+public:
+    bool add(Method method, qinmo::StringView pattern, RouteType mappedValue)
+    {
+        // invalid pattern
+        if (!isValidPattern(pattern))
+            return false;
+
+        std::vector<qinmo::StringView> pair = split(pattern.substr(1), '/');
+        Rule rule = toRule(pair);
+        rule.method = method;
+
+        // conflicting key name within single rule
+        for (std::size_t i = 0; i < rule.segments.size(); ++i)
+        {
+            if (!rule.segments[i].dynamic)
+                continue;
+
+            for (std::size_t j = i + 1; j < rule.segments.size(); ++j)
+            {
+                if (rule.segments[j].dynamic && rule.segments[i].value == rule.segments[j].value)
+                    return false;
+            }
+        }
+
+        // conflicting rule within exists rules
+        for (const Rule& r : rules_[method])
+        {
+            if (isSameRule(r, rule))
+                return false;
+        }
+
+        // add rule
+        rules_[method].push_back(std::move(rule));
+        return true;
+    }
+
     RouteResult<RouteType> match(Method method, qinmo::StringView path);
 
 private:
