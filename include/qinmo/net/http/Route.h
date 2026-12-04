@@ -62,6 +62,35 @@ public:
     RouteResult<RouteType> match(Method method, qinmo::StringView path);
 
 private:
+    bool isSameRule(const Rule& a, const Rule& b)
+    {
+        if (a.segments.size() != b.segments.size())
+            return false;
+
+        for (std::size_t i = 0; i < a.segments.size(); ++i)
+        {
+            if (a.segments[i].dynamic != b.segments[i].dynamic ||
+                !a.segments[i].dynamic && a.segments[i].value != b.segments[i].value
+            )
+                return false;
+        }
+        return true;
+    }
+
+    struct Segment
+    {
+        std::string value;
+        bool dynamic = false;
+    };
+
+    struct Rule
+    {
+        std::vector<Segment> segments;
+        RouteType route;
+        Method method;
+    };
+
+    std::unordered_map<Method, std::vector<Rule>> rules_;
     RouteType initialValue_;
 };
 } // namespace qinmo::net::http
