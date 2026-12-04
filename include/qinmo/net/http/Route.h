@@ -21,17 +21,26 @@ public:
         std::is_integral<RouteType>::value,
     "RouteType must be an enum or integral.");
 
-    friend class RouteRules<RouteType>;
+public:
+    bool isMatched() const { return matched_; }
 
+    RouteType getRoute() const { return route_; }
 
-    bool isMatched() const;
-    RouteType getRoute() const;
-    qinmo::Optional<std::string> getParam(qinmo::StringView key) const;
+    qinmo::Optional<std::string> getParam(qinmo::StringView key) const
+    {
+        const auto it = params_.find(std::string(key.data(), key.size()));
+        if (it == params_.end())
+            return qinmo::nullopt;
+
+        return qinmo::Optional<std::string>(it->second);
+    }
 
 private:
+    friend class RouteRules<RouteType>;
+
     std::unordered_map<std::string, std::string> params_;
     RouteType route_;
-    bool isMatched_;
+    bool isMatched_ = false;
 };
 
 
