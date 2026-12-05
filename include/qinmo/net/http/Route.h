@@ -22,7 +22,7 @@ public:
     "RouteType must be an enum or integral.");
 
 public:
-    bool isMatched() const { return matched_; }
+    bool isMatched() const { return isMatched_; }
 
     RouteType getRoute() const { return route_; }
 
@@ -67,10 +67,10 @@ public:
 
         // construct rule
         std::vector<qinmo::StringView> pair = qinmo::split(pattern.substr(1), '/');
-        if (checkStringSegment(pair))
+        if (!checkStringSegment(pair))
             return false;
 
-        Rule rule = toRule(pair);
+        Rule rule = toRule(pair, mappedValue);
 
         // conflicting key name within single rule
         for (std::size_t i = 0; i < rule.segments.size(); ++i)
@@ -100,6 +100,24 @@ public:
     RouteResult<RouteType> match(Method method, qinmo::StringView path);
 
 private:
+    struct Segment
+    {
+        std::string value;
+        bool dynamic = false;
+
+        Segment(qinmo::StringView sv, bool isDynamic)
+            : value(sv.data(), sv.size())
+            , dynamic(isDynamic)
+        { }
+    };
+
+    struct Rule
+    {
+        std::vector<Segment> segments;
+        RouteType route;
+    };
+
+
     bool isSameRule(const Rule& a, const Rule& b) const
     {
         if (a.segments.size() != b.segments.size())
@@ -112,6 +130,7 @@ private:
             )
                 return false;
         }
+
         return true;
     }
 
@@ -119,11 +138,13 @@ private:
     {
         if (pattern.empty() || '/' != pattern[0] || pattern.find('?') != std::string::npos)
             return false;
+
+        return true;
     }
 
-    bool checkStringSegment(std::vector<qinmo::StringView> Segments) const
+    bool checkStringSegment(std::vector<qinmo::StringView> segments) const
     {
-        for (const qinmo::StringView& s : sv)
+        for (const qinmo::StringView& s : segments)
         {
             std::size_t open = 0;
             std::size_t close = 0;
@@ -143,22 +164,18 @@ private:
         return true;
     }
 
-    Rule toRule(std::vector<qinmo::StringView> Segments) const
+    Rule toRule(std::vector<qinmo::StringView> segments, RouteType mappedValue) const
     {
-        ;
+        Rule res;
+        res.route = mappedValue;
+        for (const qinmo::StringView& sv : segments)
+        {
+            bool isDynamic = '{' == sv[0];
+            res.segments.emplace_back(!isDynamic ? sv : sv.substr(1, sv.size() - 2), isDynamic);
+        }
+
+        return res;
     }
-
-    struct Segment
-    {
-        std::string value;
-        bool dynamic = false;
-    };
-
-    struct Rule
-    {
-        std::vector<Segment> segments;
-        RouteType route;
-    };
 
     std::unordered_map<Method, std::vector<Rule>> rules_;
     RouteType initialValue_;
