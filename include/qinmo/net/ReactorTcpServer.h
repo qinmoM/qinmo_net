@@ -2,6 +2,7 @@
 
 #include "TcpListen.h"
 #include "ReactorTcpConnection.h"
+#include <unordered_map>
 
 /// @namespace qinmo
 namespace qinmo

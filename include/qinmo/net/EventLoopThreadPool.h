@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EventLoopThread.h"
+#include <vector>
 
 namespace qinmo
 {

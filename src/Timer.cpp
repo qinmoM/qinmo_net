@@ -7,7 +7,7 @@ namespace qinmo
 namespace net
 {
 
-std::atomic<uint64_t> Timer::s_currSeq = 0;
+std::atomic<uint64_t> Timer::s_currSeq{0};
 
 Timer::Timer(TimerFunc func, Timestamp when, double intervalSeconds)
     : func_(std::move(func))

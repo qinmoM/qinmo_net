@@ -74,10 +74,9 @@ constexpr SockFlags operator|(const SockFlags& a, const SockFlags& b)
     return static_cast<SockFlags>(static_cast<const int>(a) | static_cast<const int>(b));
 }
 
-constexpr SockFlags operator|=(SockFlags& a, const SockFlags& b)
+SockFlags operator|=(SockFlags& a, const SockFlags& b)
 {
-    a = a | b;
-    return a;
+    return (a = a | b);
 }
 
 /// @namespace qinmo::net::detail

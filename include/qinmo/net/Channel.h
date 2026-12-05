@@ -5,6 +5,7 @@
 #include <functional>
 #include <atomic>
 #include <memory>
+#include <vector>
 
 namespace qinmo
 {
