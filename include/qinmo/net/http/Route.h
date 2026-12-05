@@ -12,6 +12,8 @@ class RouteRules;
 
 
 
+/// @brief this must be obtained through `RouteRules`
+/// @tparam RouteType 
 template <typename RouteType>
 class RouteResult
 {
@@ -22,10 +24,14 @@ public:
     "RouteType must be an enum or integral.");
 
 public:
+    /// @return true if matched successful
     bool isMatched() const { return isMatched_; }
 
+    /// @note must check `isMateched` before called this
+    /// @return return registered value in `RouteRules` if matched successful
     RouteType getRoute() const { return route_; }
 
+    /// @brief obtain the value corresponding to the key name, return emtpy optional if non-exists
     qinmo::Optional<std::string> getParam(qinmo::StringView key) const
     {
         const auto it = params_.find(std::string(key.data(), key.size()));
@@ -54,11 +60,19 @@ public:
         std::is_integral<RouteType>::value,
     "RouteType must be an enum or integral.");
 
+    /// @param initialValue value returned when no valid route is matched
     RouteRules(RouteType initialValue)
         : initialValue_(initialValue)
     { }
 
 public:
+    /// @param method http method
+    /// @param pattern matching format: must be non-empty and begin by `/`;
+    /// @param mappedValue the route obtained after a successful match
+    /// @return false if 1.`pattern` is invalid. 2.`pattern` is conflict
+    /// @note pattern format: `/static/{dynamic}/`.
+    /// @note duplicate dynamic key names are not allowed within a single `pattern`.
+    /// @note there must be not routing conflicts among all registered `pattern`.
     bool add(Method method, qinmo::StringView pattern, RouteType mappedValue)
     {
         // invalid pattern
@@ -97,6 +111,10 @@ public:
         return true;
     }
 
+    /// @note - when the `path` can match multiple pattern, the route that wae registered first takes precedence.
+    /// @note such as `/api/{id}/load` is before `/api/123/{method}`, the `/api/123/load` will match `/api//{method}`
+    /// @note - the dynamic param do not match empty path segment.
+    /// @note such as the patterns are `/api/{id}/load` and `/api//{method}`, the `/api//load` will match `/api//{method}`
     RouteResult<RouteType> match(Method method, qinmo::StringView path)
     {
         RouteResult<RouteType> res;
@@ -124,7 +142,7 @@ public:
             {
                 auto ruleSegment = r.segments[i];
 
-                if (ruleSegment.dynamic) // dynamic
+                if (ruleSegment.dynamic && !pair[i].empty()) // dynamic and non-empty
                 {
                     auto ret = params.emplace(ruleSegment.value, std::string(pair[i].data(), pair[i].size()));
                     if (!ret.second)
@@ -192,7 +210,7 @@ private:
         return true;
     }
 
-    bool checkStringSegment(std::vector<qinmo::StringView> segments) const
+    bool checkStringSegment(const std::vector<qinmo::StringView>& segments) const
     {
         for (const qinmo::StringView& s : segments)
         {
@@ -214,18 +232,19 @@ private:
         return true;
     }
 
-    Rule toRule(std::vector<qinmo::StringView> segments, RouteType mappedValue) const
+    Rule toRule(const std::vector<qinmo::StringView>& segments, RouteType mappedValue) const
     {
         Rule res;
         res.route = mappedValue;
         for (const qinmo::StringView& sv : segments)
         {
-            bool isDynamic = '{' == sv[0];
+            bool isDynamic = !sv.empty() && '{' == sv[0];
             res.segments.emplace_back(!isDynamic ? sv : sv.substr(1, sv.size() - 2), isDynamic);
         }
 
         return res;
     }
+
 
     std::unordered_map<Method, std::vector<Rule>> rules_;
     RouteType initialValue_;
