@@ -65,9 +65,12 @@ public:
         if (!isValidPattern(pattern))
             return false;
 
-        std::vector<qinmo::StringView> pair = split(pattern.substr(1), '/');
+        // construct rule
+        std::vector<qinmo::StringView> pair = qinmo::split(pattern.substr(1), '/');
+        if (checkStringSegment(pair))
+            return false;
+
         Rule rule = toRule(pair);
-        rule.method = method;
 
         // conflicting key name within single rule
         for (std::size_t i = 0; i < rule.segments.size(); ++i)
@@ -97,7 +100,7 @@ public:
     RouteResult<RouteType> match(Method method, qinmo::StringView path);
 
 private:
-    bool isSameRule(const Rule& a, const Rule& b)
+    bool isSameRule(const Rule& a, const Rule& b) const
     {
         if (a.segments.size() != b.segments.size())
             return false;
@@ -112,6 +115,39 @@ private:
         return true;
     }
 
+    bool isValidPattern(const qinmo::StringView& pattern) const
+    {
+        if (pattern.empty() || '/' != pattern[0] || pattern.find('?') != std::string::npos)
+            return false;
+    }
+
+    bool checkStringSegment(std::vector<qinmo::StringView> Segments) const
+    {
+        for (const qinmo::StringView& s : sv)
+        {
+            std::size_t open = 0;
+            std::size_t close = 0;
+            for (const char c : s)
+            {
+                if (c == '{')
+                    ++open;
+                else if (c == '}')
+                    ++close;
+            }
+
+            if (!(open == 0 && close == 0) &&
+                !(open == 1 && close == 1 && s.front() == '{' && s.back() == '}' && s.size() > 2))
+                return false;
+        }
+
+        return true;
+    }
+
+    Rule toRule(std::vector<qinmo::StringView> Segments) const
+    {
+        ;
+    }
+
     struct Segment
     {
         std::string value;
@@ -122,7 +158,6 @@ private:
     {
         std::vector<Segment> segments;
         RouteType route;
-        Method method;
     };
 
     std::unordered_map<Method, std::vector<Rule>> rules_;
