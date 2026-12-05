@@ -97,7 +97,57 @@ public:
         return true;
     }
 
-    RouteResult<RouteType> match(Method method, qinmo::StringView path);
+    RouteResult<RouteType> match(Method method, qinmo::StringView path)
+    {
+        RouteResult<RouteType> res;
+        res.route_ = initialValue_;
+
+        // invalid path
+        if (!isValidPattern(path))
+            return res;
+
+        // non-exists
+        auto it = rules_.find(method);
+        if (rules_.end() == it)
+            return res;
+
+        // match
+        std::vector<qinmo::StringView> pair = qinmo::split(path.substr(1), '/');
+        for (const Rule& r : it->second)
+        {
+            if (r.segments.size() != pair.size())
+                continue;
+
+            std::unordered_map<std::string, std::string> params;
+            bool matched = true;
+            for (std::size_t i = 0; i < pair.size(); ++i)
+            {
+                auto ruleSegment = r.segments[i];
+
+                if (ruleSegment.dynamic) // dynamic
+                {
+                    auto ret = params.emplace(ruleSegment.value, std::string(pair[i].data(), pair[i].size()));
+                    if (!ret.second)
+                        throw std::runtime_error("duplicate key inserted.");
+                }
+                else if (ruleSegment.value != pair[i]) // static and mismatched
+                {
+                    matched = false;
+                    break;
+                }
+            }
+
+            if (!matched)
+                continue;
+
+            res.isMatched_ = true;
+            res.route_ = r.route;
+            res.params_ = std::move(params);
+            break;
+        }
+
+        return res;
+    }
 
 private:
     struct Segment
