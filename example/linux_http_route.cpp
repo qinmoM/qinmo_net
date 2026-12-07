@@ -57,6 +57,7 @@ int main()
                 }
                 case RouteType::Specify:
                 {
+                    qinmo::Optional<std::string> id = route.getParam("id");
                     // ...
                 }
             }
