@@ -14,9 +14,12 @@ enum class Version
 enum class StateCode
 {
     Unknown,
-    Code200,
-    Code400,
-    Code404
+    Code200,        // ok
+    Code201,        // created
+    Code400,        // bad request(format error...)
+    Code403,        // forbidden
+    Code404,        // not found
+    Code500         // internal server error
 };
 
 

@@ -681,8 +681,11 @@ std::string Context::formatHeader() const
     switch (response_.stateCode_)
     {
         case StateCode::Code200: res += "200"; break;
+        case StateCode::Code201: res += "201"; break;
         case StateCode::Code400: res += "400"; break;
+        case StateCode::Code403: res += "403"; break;
         case StateCode::Code404: res += "404"; break;
+        case StateCode::Code500: res += "500"; break;
         default:
             QINMO_ERROR("Unknown version info");
     }
