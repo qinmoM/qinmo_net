@@ -42,7 +42,10 @@ public:
     void conClose();
     /// @return Return true if connect will be close
     bool conShouldClose() const;
+    /// @brief get raw const connection, generally used for context. (same to `connection`)
     const qinmo::net::CRTcpConnPtr conConnection() const { return conn_; }
+    /// @brief get raw const connection, generally used for context
+    const qinmo::net::CRTcpConnPtr connection() const { return conn_; }
 
 
 /*
