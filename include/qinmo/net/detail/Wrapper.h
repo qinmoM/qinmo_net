@@ -74,7 +74,7 @@ constexpr SockFlags operator|(const SockFlags& a, const SockFlags& b)
     return static_cast<SockFlags>(static_cast<const int>(a) | static_cast<const int>(b));
 }
 
-SockFlags operator|=(SockFlags& a, const SockFlags& b)
+inline SockFlags operator|=(SockFlags& a, const SockFlags& b)
 {
     return (a = a | b);
 }
