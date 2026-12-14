@@ -23,6 +23,7 @@ int main()
     // blocking
     SocketTCP sock = SocketTCP::createRaw(local);
     exitError(!sock.isValid(), "create");
+    exitError(!sock.bind(local), "bind");
     exitError(!sock.connect(peer), "connect");
 
     std::cout << sock.send("hello\n", 7) << std::endl;
@@ -30,6 +31,7 @@ int main()
     /// non-blocking
     // SocketTCP sock2 = SocketTCP::createNonBlockOrDie(local);
     // exitError(!sock.isValid(), "create");
+    // exitError(!sock.bind(local), "bind");
     // exitError(!sock.connect(peer), "connect");
 
     // char buf[256];

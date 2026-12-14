@@ -67,6 +67,7 @@ public:
     /// @brief listen client socket
     bool listen(int num = 128);
     /// @return a new SocketTCP object
+    /// @param addr output client `InetAddr`
     /// @note must check whether InetAddr and SocketTCP is invalid
     SocketTCP accept(InetAddr& addr, SockFlags flags = SockFlags::None);
     /// @brief equal to accept(addr, SockFlags::NonBlocking | SockFlags::CloseOnExec)
