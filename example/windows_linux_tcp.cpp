@@ -20,11 +20,29 @@ int main()
     peer.setIP("192.168.167.90");
     peer.setPort(7129);
 
+    // blocking
     SocketTCP sock = SocketTCP::createRaw(local);
     exitError(!sock.isValid(), "create");
     exitError(!sock.connect(peer), "connect");
 
     std::cout << sock.send("hello\n", 7) << std::endl;
+
+    /// non-blocking
+    // SocketTCP sock2 = SocketTCP::createNonBlockOrDie(local);
+    // exitError(!sock.isValid(), "create");
+    // exitError(!sock.connect(peer), "connect");
+
+    // char buf[256];
+    // int l = sock2.recv(buf, sizeof(buf));
+    // if (-1 == l)
+    // {
+    //     switch (getLastError())
+    //     {
+    //         case SocketError::Interrupted: /* linux */ break;
+    //         case SocketError::WouldBlock: break;
+    //         case SocketError::Other: /* perform */ break;
+    //     }
+    // }
 
     return 0;
 }
