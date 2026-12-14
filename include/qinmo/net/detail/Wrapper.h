@@ -227,6 +227,8 @@ inline ssize_t recv(SocketType sockfd, void* buf, size_t count) { return ::recv(
 inline ssize_t sendto(SocketType sockfd, const void* buf, size_t count, const sockaddr& addr) { return ::sendto(sockfd, buf, count, 0, sockaddr_cast<const sockaddr, const ::sockaddr>(&addr), sizeof(sockaddr)); }
 inline ssize_t recvfrom(SocketType sockfd, void* buf, size_t count, sockaddr& addr) { unsigned int len = sizeof(addr); return ::recvfrom(sockfd, buf, count, 0, sockaddr_cast<sockaddr, ::sockaddr>(&addr), &len); }
 inline bool shutdownWrite(SocketType sockfd) { return 0 == ::shutdown(sockfd, SHUT_WR); }
+inline bool shutdownRead(SocketType sockfd) { return 0 == ::shutdown(sockfd, SHUT_RD); }
+inline bool shutdownAll(SocketType sockfd) { return 0 == ::shutdown(sockfd, SHUT_RDWR); }
 inline int close(SocketType sockfd) { return qinmo::detail::close(sockfd); }
 
 inline bool isAddrReuse(SocketType sockfd) { int opt = 0; socklen_t len = sizeof(opt); return 0 == ::getsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &opt, &len) && 1 == opt; }
@@ -301,6 +303,8 @@ inline int recv(SocketType sockfd, char* buf, size_t count) { NetInitiator::inst
 inline int sendto(SocketType sockfd, const char* buf, size_t count, const sockaddr& addr) { NetInitiator::instance(); return ::sendto(sockfd, buf, count, 0, sockaddr_cast<const sockaddr, const ::sockaddr>(&addr), sizeof(sockaddr)); }
 inline int recvfrom(SocketType sockfd, char* buf, size_t count, sockaddr& addr) { NetInitiator::instance(); int len = sizeof(addr); return ::recvfrom(sockfd, buf, count, 0, sockaddr_cast<sockaddr, ::sockaddr>(&addr), &len); }
 inline bool shutdownWrite(SocketType sockfd) { NetInitiator::instance(); return 0 == ::shutdown(sockfd, SD_SEND); }
+inline bool shutdownRead(SocketType sockfd) { NetInitiator::instance(); return 0 == ::shutdown(sockfd, SD_RECEIVE); }
+inline bool shutdownAll(SocketType sockfd) { NetInitiator::instance(); return 0 == ::shutdown(sockfd, SD_BOTH); }
 inline int close(SocketType sockfd) { NetInitiator::instance(); return ::closesocket(sockfd); }
 
 inline bool isAddrReuse(SocketType sockfd) { NetInitiator::instance(); int opt = 0; socklen_t len = sizeof(opt); return 0 == ::getsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, static_cast<char*>(static_cast<void*>(&opt)), &len) && 1 == opt; }
