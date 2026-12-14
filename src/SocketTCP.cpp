@@ -165,6 +165,14 @@ bool SocketTCP::shutdownWrite()
     return true;
 }
 
+bool SocketTCP::shutdownRead()
+{
+    if (!isValid() || !detail::shutdownRead(sockfd_))
+        return false;
+
+    return true;
+}
+
 bool SocketTCP::close()
 {
     if (!isOwns() || !isValid() || -1 == qinmo::net::detail::close(sockfd_))

@@ -76,6 +76,8 @@ public:
     bool connect(const InetAddr& addr);
     /// @brief half-close (close write and send FIN to peer)
     bool shutdownWrite();
+    /// @brief close read
+    bool shutdownRead();
     bool close();
 
     /// @brief set whether Nagle algorithm (TCP packet buffering)
