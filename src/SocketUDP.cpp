@@ -60,6 +60,9 @@ SocketUDP::SocketUDP(SocketUDP&& other) noexcept
 
 SocketUDP& SocketUDP::operator=(SocketUDP&& other) noexcept
 {
+    if (this == &other)
+        return *this;
+
     close();
 
     sockfd_ = other.sockfd_;

@@ -58,6 +58,9 @@ SocketTCP::SocketTCP(SocketTCP&& other) noexcept
 
 SocketTCP& SocketTCP::operator=(SocketTCP&& other) noexcept
 {
+    if (this == &other)
+        return *this;
+
     close();
 
     sockfd_ = other.sockfd_;
