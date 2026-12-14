@@ -79,6 +79,40 @@ inline SockFlags operator|=(SockFlags& a, const SockFlags& b)
     return (a = a | b);
 }
 
+
+
+enum class SocketError
+{
+    None,
+    WouldBlock,     // from non-blocking
+    Interrupted,    // need retry, linux-only
+    Other           // other system error, requires manual judgment
+};
+
+/// @brief for non-blocking socket, and interrupted in linux
+inline SocketError getLastError() noexcept
+{
+#if defined(__linux__)
+    int err = errno;
+
+    if (EAGAIN == err || EWOULDBLOCK == err)
+        return SocketError::WouldBlock;
+    else if (EINTR == err)
+        return SocketError::Interrupted;
+    else
+        return SocketError::Other;
+#elif defined(_WIN32)
+    int err = WSAGetLastError();
+
+    if (WSAEWOULDBLOCK == err)
+        return SocketError::WouldBlock;
+    else
+        return SocketError::Other;
+#endif
+}
+
+
+
 /// @namespace qinmo::net::detail
 /// @warning For internal use only, do NOT use it from outside the library
 namespace detail
