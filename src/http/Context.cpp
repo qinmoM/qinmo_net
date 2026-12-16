@@ -62,8 +62,10 @@ qinmo::StringView Context::reqBody() const
 
 bool Context::resSetVersion(Version version)
 {
-    if (Response::State::Init != response_.state_ || !parse_.isValid(version))
-        return false;
+    if (Response::State::Init != response_.state_)
+        return handleError(Error::InvalidState);
+    if (!parse_.isValid(version))
+        return handleError(Error::InvalidArgument);
 
     response_.version_ = version;
     return true;
@@ -71,8 +73,10 @@ bool Context::resSetVersion(Version version)
 
 bool Context::resSetStateCode(StateCode stateCode)
 {
-    if (Response::State::Init != response_.state_ || !parse_.isValid(stateCode))
-        return false;
+    if (Response::State::Init != response_.state_)
+        return handleError(Error::InvalidState);
+    if (!parse_.isValid(stateCode))
+        return handleError(Error::InvalidArgument);
 
     response_.stateCode_ = stateCode;
     return true;
@@ -81,12 +85,12 @@ bool Context::resSetStateCode(StateCode stateCode)
 bool Context::resSetStateMessage(qinmo::StringView sv)
 {
     if (Response::State::Init != response_.state_)
-        return false;
+        return handleError(Error::InvalidState);
 
     for (char c : sv)
     {
         if (!parse_.isValidStateMessageChar(c))
-            return false;
+            return handleError(Error::InvalidArgument);
     }
 
     response_.stateMessage_ = std::string(sv.data(), sv.size());
@@ -95,15 +99,17 @@ bool Context::resSetStateMessage(qinmo::StringView sv)
 
 bool Context::resSetHeader(qinmo::StringView name, qinmo::StringView value)
 {
-    if (Response::State::Init != response_.state_ || !parse_.isValidFieldName(name) || !parse_.isValidFieldValue(value))
-        return false;
+    if (Response::State::Init != response_.state_)
+        return handleError(Error::InvalidState);
+    if (!parse_.isValidFieldName(name) || !parse_.isValidFieldValue(value))
+        return handleError(Error::InvalidArgument);
 
     std::string n(name.data(), name.size());
     for (char& c : n)
         c = qinmo::toLower(c);
 
     if (n == "connection" || n == "transfer-encoding" || n == "content-length")
-        return false;
+        return handleError(Error::InvalidArgument);
 
     response_.headers_.add(name, value);
     return true;
@@ -196,19 +202,22 @@ bool Context::resEnd()
 {
     if (Response::State::Error == response_.state_
         || Response::State::Complete == response_.state_)
-        return false;
+        return handleError(Error::InvalidState);
 
     if (Response::State::Init == response_.state_)
     {
         // fill default values and verify header
-        if (!fillDefault() || !parse_.verifyHeaders(response_))
-            return false;
+        if (!fillDefault())
+            return handleError(Error::InvalidState);
+        if (!parse_.verifyHeaders(response_))
+            return handleError(Error::InvalidArgument);
 
         // only send head if is HEAD request
         if (Method::Head == request_.method_)
         {
             // build and send response header
-            sendResponseHeaderByMode();
+            if (!sendResponseHeaderByMode())
+                return handleError(Error::InternalError);
 
             // modify state
             response_.state_ = Response::State::Complete;
@@ -221,23 +230,23 @@ bool Context::resEnd()
         {
             // check whether the length is not equal to specified value
             if (response_.currLength_ != response_.length_)
-                return responseError();
+                return responseError() && handleError(Error::LengthNotMatched);
 
             // build and send response header
-            sendResponseHeaderByMode();
+            if (!sendResponseHeaderByMode())
+                return handleError(Error::InternalError);
         }
         else if (BodyFrame::Chunked == response_.frame_)
         {
-            // build and send response header
-            sendResponseHeaderByMode();
-
-            // send terminator to client
-            sendBodyByMode(qinmo::StringView());
+            // build and send response header  and  send terminator to client
+            if (!sendResponseHeaderByMode() || !sendBodyByMode(qinmo::StringView()))
+                return handleError(Error::InternalError);
         }
         else if (BodyFrame::CloseDelimited == response_.frame_)
         {
             // build and send response header
-            sendResponseHeaderByMode();
+            if (!sendResponseHeaderByMode())
+                return handleError(Error::InternalError);
 
             // shutdown connection
             conn_->shutdown();
@@ -249,12 +258,13 @@ bool Context::resEnd()
         {
             // check whether the length is not equal to specified value
             if (response_.currLength_ != response_.length_)
-                return responseError();
+                return responseError() && handleError(Error::LengthNotMatched);
         }
         else if (BodyFrame::Chunked == response_.frame_)
         {
             // send terminator to client
-            sendBodyByMode(qinmo::StringView());
+            if (!sendBodyByMode(qinmo::StringView()))
+                return handleError(Error::InternalError);
         }
         else if (BodyFrame::CloseDelimited == response_.frame_)
         {
@@ -273,7 +283,7 @@ bool Context::resEnd()
 bool Context::resSetLength(std::size_t num)
 {
     if (Response::State::Init != response_.state_)
-        return false;
+        return handleError(Error::InvalidState);
 
     response_.frame_ = BodyFrame::Length;
     response_.length_ = num;
@@ -283,7 +293,7 @@ bool Context::resSetLength(std::size_t num)
 bool Context::resSetChunked()
 {
     if (Response::State::Init != response_.state_)
-        return false;
+        return handleError(Error::InvalidState);
 
     response_.frame_ = BodyFrame::Chunked;
     return true;
@@ -292,7 +302,7 @@ bool Context::resSetChunked()
 bool Context::resSetCloseUnlimited()
 {
     if (Response::State::Init != response_.state_)
-        return false;
+        return handleError(Error::InvalidState);
 
     response_.frame_ = BodyFrame::CloseDelimited;
     return true;
@@ -301,7 +311,7 @@ bool Context::resSetCloseUnlimited()
 bool Context::resSetKeepAlive(bool isKeepAlive)
 {
     if (Response::State::Init != response_.state_)
-        return false;
+        return handleError(Error::InvalidState);
 
     response_.isSetKeepAlive_ = true;
     response_.isKeepAlive_ = isKeepAlive;
@@ -545,6 +555,17 @@ void Context::reset()
 
 
 
+void Context::cleanError()
+{
+    lastError_ = Error::None;
+}
+
+bool Context::handleError(Error type)
+{
+    lastError_ = type;
+    return false;
+}
+
 void Context::checkKeepAlive(bool checkRequest)
 {
     if (checkRequest && (Request::ParseState::Complete != request_.state_) ||
@@ -582,12 +603,12 @@ bool Context::responseError()
     return false;
 }
 
-void Context::sendResponseHeaderByMode()
+bool Context::sendResponseHeaderByMode()
 {
     if (BodyFrame::None == response_.frame_)
     {
-        QINMO_ERROR("must not be BodyFrame::None when send header.");
-        return;
+        QINMO_FATAL("must not be BodyFrame::None when send header.");
+        return false;
     }
 
     response_.headers_.add("Connection", (response_.isKeepAlive_ ? "keep-alive" : "close"));
@@ -598,6 +619,43 @@ void Context::sendResponseHeaderByMode()
         response_.headers_.add("Content-Length", std::to_string(response_.length_));
 
     conn_->send(formatHeader());
+    return true;
+}
+
+bool Context::sendBodyByMode(qinmo::StringView sv)
+{
+    if (BodyFrame::None == response_.frame_)
+    {
+        QINMO_FATAL("must not be BodyFrame::None when send body.");
+        return false;
+    }
+
+    if (BodyFrame::Chunked == response_.frame_)
+    {
+        std::string str;
+        if (sv.empty())
+        {
+            str = "0\r\n";
+        }
+        else
+        {
+            std::ostringstream oss;
+            oss << std::hex << sv.size() << "\r\n";
+            str = oss.str();
+        }
+        if (!sv.empty())
+            str.append(sv.data(), sv.size());
+
+        str += "\r\n";
+        conn_->send(str);
+    }
+    else if (BodyFrame::Length == response_.frame_ || BodyFrame::CloseDelimited == response_.frame_)
+    {
+        std::string str(sv.data(), sv.size());
+        conn_->send(str);
+    }
+
+    return true;
 }
 
 bool Context::fillDefault()
@@ -628,40 +686,6 @@ bool Context::fillDefault()
     }
 
     return true;
-}
-
-void Context::sendBodyByMode(qinmo::StringView sv)
-{
-    if (BodyFrame::None == response_.frame_)
-    {
-        QINMO_ERROR("must not be BodyFrame::None when send body.");
-        return;
-    }
-
-    if (BodyFrame::Chunked == response_.frame_)
-    {
-        std::string str;
-        if (sv.empty())
-        {
-            str = "0\r\n";
-        }
-        else
-        {
-            std::ostringstream oss;
-            oss << std::hex << sv.size() << "\r\n";
-            str = oss.str();
-        }
-        if (!sv.empty())
-            str.append(sv.data(), sv.size());
-
-        str += "\r\n";
-        conn_->send(str);
-    }
-    else if (BodyFrame::Length == response_.frame_ || BodyFrame::CloseDelimited == response_.frame_)
-    {
-        std::string str(sv.data(), sv.size());
-        conn_->send(str);
-    }
 }
 
 std::string Context::formatHeader() const
