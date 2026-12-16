@@ -77,50 +77,69 @@ public:
 /*
         response-related
 */
-    /// @note Only be used before calling `resSend()`
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
+    /// @note - `InvalidArgument`: Must be an enum value other than `Unknown` and non-casting
     bool resSetVersion(Version version);
-    /// @note Only be used before calling `resSend()`
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
+    /// @note - `InvalidArgument`: Must be an enum value other than `Unknown` and non-casting
     bool resSetStateCode(StateCode stateCode);
-    /// @note Only be used before calling `resSend()`
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
     bool resSetStateMessage(qinmo::StringView sv);
-    /// @note Only be used before calling `resSend()`
-    /// @note The following names are disallowed:
-    /// @note - `Content-Length`/`Transfer-Encoding` : use `resSetLength()`/`resSetChunked()` instead
-    /// @note - `Connection` : use `resSetKeepAlive()` instead
-    /// @return Return false if the  name or value contains invalid characters  or  any disallowed name
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
+    /// @note - `InvalidArgument`: have the name or value contains invalid characters  or  any disallowed name
+    /// @note - `InvalidArgument`: The following names are disallowed:
+    /// @note - - `Content-Length`/`Transfer-Encoding` : use `resSetLength()`/`resSetChunked()` instead
+    /// @note - - `Connection` : use `resSetKeepAlive()` instead
     bool resSetHeader(qinmo::StringView name, qinmo::StringView value);
 
     /// @brief Send part-body
     /// @note The first call, implicitly sends response header
     /// @note Auto-assemble CRTL and size in chunked mode
     /// @note Do not send 0-byte data, Use `resEnd()` to send the terminator in chunked mode
-    /// @note Only be used before calling `resEnd()`
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resEnd()`, do not call after closed, and check header(must specify mode in http/1.0 and `Keep-alive`...)
+    /// @note - `InvalidArgument`: Empty `sv`, or error by mode-related(such as set chunked mode in http/1.0)
+    /// @note - `LengthNotMatched`: Failed to matched length in length mode
+    /// @note - `InternalError`: Internal error, perfer to terminate process
     bool resSend(qinmo::StringView sv);
     /// @brief Used to send the terminator in Chunked mode; check whether the length is sufficient in Length mode; shutdown connection in Unlimited mode
     /// @note The first call without call `resSend()`, implicitly sends response header
-    /// @note Must call this to terminate even in the length mode
+    /// @note Must call this to terminate even in any mode
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Do not call repeatedly or after closed, and check header(must specify mode in http/1.0 and `Keep-alive`...)
+    /// @note - `InvalidArgument`: Error by mode-related(such as set chunked mode in http/1.0)
+    /// @note - `LengthNotMatched`: Failed to matched length in length mode
+    /// @note - `InternalError`: Internal error, perfer to terminate process
     bool resEnd();
 
     /// @brief Change to `Content-Length` mode
     /// @param num Length of all data
-    /// @note Only call this before `resSend()`
-    /// @note Auto-write `Content-Length` to header
+    /// @note Auto-write `Content-Length` to header.
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
     bool resSetLength(std::size_t num);
     /// @brief Change to `Transfer-Encoding:chunked` mode
-    /// @note Only call this before `resSend()`
-    /// @note Auto-write `Transfer-Encoding: chunked` to response header
+    /// @note Auto-write `Transfer-Encoding: chunked` to response header.
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
     bool resSetChunked();
     /// @brief Change to `Unlimited` mode: send body indefinitely until the connection is closed to indicate completion
     /// @note Only available in `Connection: close`
-    /// @note Only call this before `resSend()`
-    /// @note Do not write `Transfer-Encoding` or `Content-Length` to response header
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
     bool resSetCloseUnlimited();
     /// @brief Determine whether keep-alive
     /// @note Only available without `Unlimited` mode
     /// @note Auto-write `Connection` to response header
+    /// @note Possible `Error` values in `getLastError` after return `false`:
+    /// @note - `InvalidState`: Only be used before calling `resSend()`
     bool resSetKeepAlive(bool isKeepAlive = true);
-    /// @brief obtain last error that res-related
-    /// @note updated after each call to function that res-related
+    /// @brief Obtain last error that res-related
+    /// @note Updated after each call to function that res-related
     Error resLastError();
 
 public:
@@ -137,13 +156,13 @@ private:
     void checkKeepAlive(bool checkRequest);
     void serHandle(ServerHandle handle);
     bool responseError();
-    /// @note must in valid mode(not be `None`)
+    /// @note Must in valid mode(not be `None`)
     bool sendResponseHeaderByMode();
-    /// @note must in valid mode(not be `None`)
+    /// @note Must in valid mode(not be `None`)
     bool sendBodyByMode(qinmo::StringView sv);
     bool fillDefault();
-    /// @note return empty if failed to format
-    /// @note must in valid stateCode and version (after `fillDefault`)
+    /// @note Return empty if failed to format
+    /// @note Must in valid stateCode and version (after `fillDefault`)
     std::string formatHeader() const;
 
     Request request_;
