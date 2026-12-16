@@ -35,9 +35,10 @@ public:
     enum class Error
     {
         None,
-        InvalidState,       // this function must not be called in the current state
-        InvalidArgument,
-        LengthNotMatched,
+        InvalidState,       // not close connection, function must not be called in current state
+        InvalidArgument,    // not close connection, invalid arguments
+        LengthNotMatched,   // close connection, not matched in `Length` mode
+        InternalError,      // close connection, internal error and prefer to terminate program
     };
 
     friend class Server;
@@ -118,6 +119,9 @@ public:
     /// @note Only available without `Unlimited` mode
     /// @note Auto-write `Connection` to response header
     bool resSetKeepAlive(bool isKeepAlive = true);
+    /// @brief obtain last error that res-related
+    /// @note updated after each call to function that res-related
+    Error resLastError();
 
 public:
     Context(qinmo::net::RTcpConnPtr conn, bool isSaveBody = true);
@@ -133,9 +137,13 @@ private:
     void checkKeepAlive(bool checkRequest);
     void serHandle(ServerHandle handle);
     bool responseError();
-    void sendResponseHeaderByMode();
+    /// @note must in valid mode(not be `None`)
+    bool sendResponseHeaderByMode();
+    /// @note must in valid mode(not be `None`)
+    bool sendBodyByMode(qinmo::StringView sv);
     bool fillDefault();
-    void sendBodyByMode(qinmo::StringView sv);
+    /// @note return empty if failed to format
+    /// @note must in valid stateCode and version (after `fillDefault`)
     std::string formatHeader() const;
 
     Request request_;

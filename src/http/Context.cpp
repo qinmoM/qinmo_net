@@ -58,6 +58,11 @@ qinmo::StringView Context::reqBody() const
     return qinmo::StringView(request_.body_.data(), request_.body_.size());
 }
 
+Context::Error Context::resLastError()
+{
+    return lastError_;
+}
+
 
 
 bool Context::resSetVersion(Version version)
