@@ -118,11 +118,12 @@ bool Context::resSetHeader(qinmo::StringView name, qinmo::StringView value)
 
 bool Context::resSend(qinmo::StringView sv)
 {
-    if (Response::State::Complete == response_.state_
-        || Response::State::Error == response_.state_
-        || sv.empty()
-        || Method::Head == request_.method_)
-        return false;
+    if (Response::State::Complete == response_.state_ || Response::State::Error == response_.state_)
+        return handleError(Error::InvalidState);
+    if (sv.empty())
+        return handleError(Error::InvalidArgument);
+    if (Method::Head == request_.method_)
+        return handleError(Error::InternalError);
 
     if (Response::State::HeadersSent == response_.state_)
     {
@@ -130,10 +131,11 @@ bool Context::resSend(qinmo::StringView sv)
         {
             // check whether the length is greater than specified value
             if (sv.size() > response_.length_ - response_.currLength_)
-                return responseError();
+                return responseError() && handleError(Error::LengthNotMatched);
 
             // send body-pair
-            sendBodyByMode(sv);
+            if (!sendBodyByMode(sv))
+                return handleError(Error::InternalError);
 
             // modify state
             response_.currLength_ += sv.size();
@@ -141,31 +143,33 @@ bool Context::resSend(qinmo::StringView sv)
         else if (BodyFrame::Chunked == response_.frame_)
         {
             // send response body-pair
-            sendBodyByMode(sv);
+            if (!sendBodyByMode(sv))
+                return handleError(Error::InternalError);
         }
         else if (BodyFrame::CloseDelimited == response_.frame_)
         {
             // send response body-pair
-            sendBodyByMode(sv);
+            if (!sendBodyByMode(sv))
+                return handleError(Error::InternalError);
         }
     }
     else if (Response::State::Init == response_.state_)
     {
         // fill default values and verify header
-        if (!fillDefault() || !parse_.verifyHeaders(response_))
-            return false;
+        if (!fillDefault())
+            return handleError(Error::InvalidState);
+        if (!parse_.verifyHeaders(response_))
+            return handleError(Error::InvalidArgument);
 
         if (BodyFrame::Length == response_.frame_)
         {
             // check whether it exceeds the specified byte-count
             if (sv.size() > response_.length_)
-                return responseError();
+                return responseError() && handleError(Error::LengthNotMatched);
 
-            // build and send response header
-            sendResponseHeaderByMode();
-
-            // send response body-pair
-            sendBodyByMode(sv);
+            // build and send response header  and  send response body-pair
+            if (!sendResponseHeaderByMode() || !sendBodyByMode(sv))
+                return handleError(Error::InternalError);
 
             // modify state
             response_.state_ = Response::State::HeadersSent;
@@ -173,22 +177,18 @@ bool Context::resSend(qinmo::StringView sv)
         }
         else if (BodyFrame::Chunked == response_.frame_)
         {
-            // build and send response header
-            sendResponseHeaderByMode();
-
-            // send response body-pair
-            sendBodyByMode(sv);
+            // build and send response header  and  send response body-pair
+            if (!sendResponseHeaderByMode() || !sendBodyByMode(sv))
+                return handleError(Error::InternalError);
 
             // modify state
             response_.state_ = Response::State::HeadersSent;
         }
         else if (BodyFrame::CloseDelimited == response_.frame_)
         {
-            // build and send response header
-            sendResponseHeaderByMode();
-
-            // send response body-pair
-            sendBodyByMode(sv);
+            // build and send response header  and  send response body-pair
+            if (!sendResponseHeaderByMode() || !sendBodyByMode(sv))
+                return handleError(Error::InternalError);
 
             // modify state
             response_.state_ = Response::State::HeadersSent;
