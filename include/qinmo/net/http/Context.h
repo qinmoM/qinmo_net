@@ -32,6 +32,14 @@ public:
         Reset
     };
 
+    enum class Error
+    {
+        None,
+        InvalidState,       // this function must not be called in the current state
+        InvalidArgument,
+        LengthNotMatched,
+    };
+
     friend class Server;
 
 public:
@@ -120,6 +128,8 @@ private:
     void reset();
 
 private:
+    void cleanError();
+    bool handleError(Error type);
     void checkKeepAlive(bool checkRequest);
     void serHandle(ServerHandle handle);
     bool responseError();
@@ -134,6 +144,7 @@ private:
     HttpParse parse_;
 
     ServerHandle handle_ = ServerHandle::None;
+    Error lastError_;
     const bool isSaveBody_;
     bool isWaterMark_ = false;
 };
