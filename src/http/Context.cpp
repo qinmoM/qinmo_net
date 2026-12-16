@@ -62,6 +62,8 @@ qinmo::StringView Context::reqBody() const
 
 bool Context::resSetVersion(Version version)
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
     if (!parse_.isValid(version))
@@ -73,6 +75,8 @@ bool Context::resSetVersion(Version version)
 
 bool Context::resSetStateCode(StateCode stateCode)
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
     if (!parse_.isValid(stateCode))
@@ -84,6 +88,8 @@ bool Context::resSetStateCode(StateCode stateCode)
 
 bool Context::resSetStateMessage(qinmo::StringView sv)
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
 
@@ -99,6 +105,8 @@ bool Context::resSetStateMessage(qinmo::StringView sv)
 
 bool Context::resSetHeader(qinmo::StringView name, qinmo::StringView value)
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
     if (!parse_.isValidFieldName(name) || !parse_.isValidFieldValue(value))
@@ -118,6 +126,8 @@ bool Context::resSetHeader(qinmo::StringView name, qinmo::StringView value)
 
 bool Context::resSend(qinmo::StringView sv)
 {
+    cleanError();
+
     if (Response::State::Complete == response_.state_ || Response::State::Error == response_.state_)
         return handleError(Error::InvalidState);
     if (sv.empty())
@@ -200,6 +210,8 @@ bool Context::resSend(qinmo::StringView sv)
 
 bool Context::resEnd()
 {
+    cleanError();
+
     if (Response::State::Error == response_.state_
         || Response::State::Complete == response_.state_)
         return handleError(Error::InvalidState);
@@ -282,6 +294,8 @@ bool Context::resEnd()
 
 bool Context::resSetLength(std::size_t num)
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
 
@@ -292,6 +306,8 @@ bool Context::resSetLength(std::size_t num)
 
 bool Context::resSetChunked()
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
 
@@ -301,6 +317,8 @@ bool Context::resSetChunked()
 
 bool Context::resSetCloseUnlimited()
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
 
@@ -310,6 +328,8 @@ bool Context::resSetCloseUnlimited()
 
 bool Context::resSetKeepAlive(bool isKeepAlive)
 {
+    cleanError();
+
     if (Response::State::Init != response_.state_)
         return handleError(Error::InvalidState);
 
