@@ -618,7 +618,11 @@ bool Context::sendResponseHeaderByMode()
     else if (BodyFrame::Length == response_.frame_)
         response_.headers_.add("Content-Length", std::to_string(response_.length_));
 
-    conn_->send(formatHeader());
+    std::string format = formatHeader();
+    if (format.empty())
+        return false;
+
+    conn_->send(format);
     return true;
 }
 
@@ -698,7 +702,10 @@ std::string Context::formatHeader() const
         case Version::Http10: res += "HTTP/1.0"; break;
         case Version::Http11: res += "HTTP/1.1"; break;
         default:
-            QINMO_ERROR("Unknown version info");
+        {
+            QINMO_FATAL("must be version code when format.");
+            return std::string();
+        }
     }
     res += ' ';
 
@@ -711,7 +718,10 @@ std::string Context::formatHeader() const
         case StateCode::Code404: res += "404"; break;
         case StateCode::Code500: res += "500"; break;
         default:
-            QINMO_ERROR("Unknown version info");
+        {
+            QINMO_FATAL("must be valid state code when format.");
+            return std::string();
+        }
     }
     res += ' ';
 
