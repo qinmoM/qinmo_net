@@ -28,8 +28,7 @@ public:
     {
         None,
         Shutdown,
-        Close,
-        Reset
+        Close
     };
 
     enum class Error
@@ -37,8 +36,9 @@ public:
         None,
         InvalidState,       // not close connection, function must not be called in current state
         InvalidArgument,    // not close connection, invalid arguments
+        BodyNotAllowed,     // not close connection, not allowed send body in current response
         LengthNotMatched,   // close connection, not matched in `Length` mode
-        InternalError,      // close connection, internal error and prefer to terminate program
+        InternalError       // close connection, internal error and prefer to terminate program
     };
 
     friend class Server;
@@ -103,6 +103,7 @@ public:
     /// @note Possible `Error` values in `getLastError` after return `false`:
     /// @note - `InvalidState`: Only be used before calling `resEnd()`, do not call after closed, and check header(must specify mode in http/1.0 and `Keep-alive`...)
     /// @note - `InvalidArgument`: Empty `sv`, or error by mode-related(such as set chunked mode in http/1.0)
+    /// @note - `BodyNotAllowed` : Do not send body in `HEAD` method
     /// @note - `LengthNotMatched`: Failed to matched length in length mode
     /// @note - `InternalError`: Internal error, perfer to terminate process
     bool resSend(qinmo::StringView sv);

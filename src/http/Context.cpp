@@ -138,7 +138,7 @@ bool Context::resSend(qinmo::StringView sv)
     if (sv.empty())
         return handleError(Error::InvalidArgument);
     if (Method::Head == request_.method_)
-        return handleError(Error::InternalError);
+        return handleError(Error::BodyNotAllowed);
 
     if (Response::State::HeadersSent == response_.state_)
     {
@@ -561,8 +561,11 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                     message(*this, qinmo::StringView(s.data(), s.size()));
             }
         }
-        else
+        else if (Request::ParseState::Complete == request_.state_)
         {
+            // if (Response::State::Complete == response_.state_)
+            //     reset();
+
             break;
         }
     }
