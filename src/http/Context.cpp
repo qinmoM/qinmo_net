@@ -359,6 +359,8 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
         // obtain the current buffer data
         qinmo::StringView sv;
         buffer.peekAll(sv);
+        if (sv.empty())
+            break;
 
         if (Request::ParseState::RequestLine == request_.state_)
         {
@@ -434,9 +436,6 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
         }
         else if (Request::ParseState::Body == request_.state_)
         {
-            if (sv.empty())
-                break;
-
             if (BodyFrame::Length == request_.frame_)
             {
                 std::size_t num = std::min(sv.size(), request_.length_ - request_.currLength_);
@@ -597,15 +596,27 @@ void Context::checkKeepAlive(bool checkRequest)
         return;
 
     if (response_.isKeepAlive_)
-        reset();
+        serHandle(ServerHandle::Reset);
     else
         serHandle(ServerHandle::Shutdown);
 }
 
 void Context::serHandle(ServerHandle handle)
 {
+    if (ServerHandle::Close == handle_ || ServerHandle::None == handle || handle_ == handle)
+        return;
+
     if (ServerHandle::None == handle_ || ServerHandle::Close == handle)
+    {
         handle_ = handle;
+        return;
+    }
+
+    if ((ServerHandle::Reset == handle && ServerHandle::Shutdown == handle_)
+        || (ServerHandle::Shutdown == handle && ServerHandle::Reset == handle_))
+    {
+        QINMO_ERROR("reset and shutdown cannot be called together");
+    }
 }
 
 bool Context::responseError()

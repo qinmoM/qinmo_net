@@ -28,7 +28,8 @@ public:
     {
         None,
         Shutdown,
-        Close
+        Close,
+        Reset
     };
 
     enum class Error
@@ -172,7 +173,7 @@ private:
     HttpParse parse_;
 
     ServerHandle handle_ = ServerHandle::None;
-    Error lastError_;
+    Error lastError_ = Error::None;
     const bool isSaveBody_;
     bool isWaterMark_ = false;
 };

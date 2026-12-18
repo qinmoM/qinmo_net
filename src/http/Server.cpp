@@ -79,6 +79,8 @@ void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
         conn->close();
     else if (Context::ServerHandle::Shutdown == handle)
         conn->shutdown();
+    else if (Context::ServerHandle::Reset == handle)
+        context.reset();
 }
 
 
