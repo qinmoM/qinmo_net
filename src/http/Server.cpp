@@ -70,10 +70,23 @@ void Server::setDisconnectFunc(DisconnectFunc func)
 
 
 
+void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
+{
+    Context::ServerHandle handle = context.handle_;
+    QINMO_DEBUG("handle connect 2. handleId=", static_cast<int>(handle));
+
+    if (Context::ServerHandle::Close == handle)
+        conn->close();
+    else if (Context::ServerHandle::Shutdown == handle)
+        conn->shutdown();
+    else if (Context::ServerHandle::Reset == handle)
+        context.reset();
+}
+
 void Server::handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuffer& buffer)
 {
     Context::ServerHandle handle = context.handle_;
-    QINMO_DEBUG("handle connect. handleId=", static_cast<int>(handle));
+    QINMO_DEBUG("handle connect 3. handleId=", static_cast<int>(handle));
 
     while (true)
     {
@@ -82,6 +95,7 @@ void Server::handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuff
             context.reset();
             context.parse(buffer, headersFunc_, messageFunc_, completeFunc_);
             handle = context.handle_;
+            QINMO_DEBUG("handle connect 3. Reset in loop. handleId=", static_cast<int>(handle));
         }
         else
         {
@@ -90,6 +104,7 @@ void Server::handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuff
             else if (Context::ServerHandle::Shutdown == handle)
                 conn->shutdown();
 
+            QINMO_DEBUG("handle connect 3. Quit loop. handleId=", static_cast<int>(handle));
             break;
         }
     }
