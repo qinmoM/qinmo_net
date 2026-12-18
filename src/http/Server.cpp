@@ -130,20 +130,9 @@ void Server::connect(const RTcpConnPtr& conn)
     conn->setPeerShutdownFunc(
         [this, &context](const RTcpConnPtr& conn) -> void
         {
-            QINMO_DEBUG(Request::ParseState::Complete != context.request_.state_,
-                Request::ParseState::Body != context.request_.state_,
-                BodyFrame::CloseDelimited == context.request_.frame_,
-                Request::ParseState::Body != context.request_.state_,
-                Request::ParseState::Complete != context.request_.state_);
-
-            if (Request::ParseState::Complete != context.request_.state_ && Request::ParseState::Body != context.request_.state_ ||
-                ( BodyFrame::CloseDelimited == context.request_.frame_
-                    ? Request::ParseState::Body != context.request_.state_
-                    : Request::ParseState::Complete != context.request_.state_ ) )
-            {
-                context.serHandle(Context::ServerHandle::Close);
-                return handleConnect(conn, context);
-            }
+            QINMO_DEBUG(Request::ParseState::Complete == context.request_.state_,
+                Request::ParseState::Body == context.request_.state_,
+                BodyFrame::CloseDelimited == context.request_.frame_);
 
             if (BodyFrame::CloseDelimited == context.request_.frame_)
             {
@@ -153,6 +142,12 @@ void Server::connect(const RTcpConnPtr& conn)
                     completeFunc_(context);
 
                 context.checkKeepAlive(false);
+            }
+
+            if (Request::ParseState::Complete != context.request_.state_)
+            {
+                context.serHandle(Context::ServerHandle::Close);
+                return handleConnect(conn, context);
             }
         });
 
