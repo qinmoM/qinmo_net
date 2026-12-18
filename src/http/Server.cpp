@@ -74,13 +74,16 @@ void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
 {
     Context::ServerHandle handle = context.handle_;
     QINMO_DEBUG("handle connect 2. handleId=", static_cast<int>(handle));
+    if (Context::ServerHandle::Reset == handle)
+    {
+        handle = Context::ServerHandle::Close;
+        QINMO_FATAL("handle connect 2 do not accpet Reset");
+    }
 
     if (Context::ServerHandle::Close == handle)
         conn->close();
     else if (Context::ServerHandle::Shutdown == handle)
         conn->shutdown();
-    else if (Context::ServerHandle::Reset == handle)
-        context.reset();
 }
 
 void Server::handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuffer& buffer)
@@ -181,12 +184,15 @@ void Server::connect(const RTcpConnPtr& conn)
             handleConnect(conn, context);
         });
 
-    connectFunc_(context);
+    if (connectFunc_)
+        connectFunc_(context);
 }
 
 void Server::disconnect(const RTcpConnPtr& conn)
 {
-    disconnectFunc_(contexts_.getContext(conn));
+    if (disconnectFunc_)
+        disconnectFunc_(contexts_.getContext(conn));
+
     contexts_.release(conn);
 }
 
