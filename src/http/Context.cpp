@@ -574,8 +574,9 @@ void Context::reset()
     QINMO_DEBUG("reset in Context: fd:", conn_->getfd());
     request_ = Request{};
     response_ = Response{};
-    isWaterMark_ = false;
     handle_ = ServerHandle::None;
+    lastError_ = Error::None;
+    isWaterMark_ = false;
 }
 
 
