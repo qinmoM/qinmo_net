@@ -143,10 +143,9 @@ void Server::connect(const RTcpConnPtr& conn)
             }
 
             if (Request::ParseState::Complete != context.request_.state_)
-            {
                 context.serHandle(Context::ServerHandle::Close);
-                return handleConnect(conn, context);
-            }
+
+            return handleConnect(conn, context);
         });
 
     connectFunc_(context);
