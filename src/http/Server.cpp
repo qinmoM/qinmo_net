@@ -70,17 +70,29 @@ void Server::setDisconnectFunc(DisconnectFunc func)
 
 
 
-void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
+void Server::handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuffer& buffer)
 {
     Context::ServerHandle handle = context.handle_;
     QINMO_DEBUG("handle connect. handleId=", static_cast<int>(handle));
 
-    if (Context::ServerHandle::Close == handle)
-        conn->close();
-    else if (Context::ServerHandle::Shutdown == handle)
-        conn->shutdown();
-    else if (Context::ServerHandle::Reset == handle)
-        context.reset();
+    while (true)
+    {
+        if (Context::ServerHandle::Reset == handle)
+        {
+            context.reset();
+            context.parse(buffer, headersFunc_, messageFunc_, completeFunc_);
+            handle = context.handle_;
+        }
+        else
+        {
+            if (Context::ServerHandle::Close == handle)
+                conn->close();
+            else if (Context::ServerHandle::Shutdown == handle)
+                conn->shutdown();
+
+            break;
+        }
+    }
 }
 
 
@@ -88,11 +100,14 @@ void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
 void Server::onMessage(const RTcpConnPtr& conn, PacketBuffer& buffer, Timestamp timestamp)
 {
     Context& context = contexts_.getContext(conn);
+    if (nullptr == context.buffer)
+        context.buffer = &buffer;
 
     QINMO_DEBUG("enter parse in http server");
     context.parse(buffer, headersFunc_, messageFunc_, completeFunc_);
-    handleConnect(conn, context);
     QINMO_DEBUG("quit parse in http server.");
+
+    handleConnect(conn, context, buffer);
 }
 
 void Server::connect(const RTcpConnPtr& conn)
@@ -120,7 +135,7 @@ void Server::connect(const RTcpConnPtr& conn)
                     && Request::ParseState::Error != context.request_.state_)
                 {
                     bodyFunc_(context);
-                    handleConnect(conn, context);
+                    handleConnect(conn, context, *context.buffer);
                 }
 
                 QINMO_DEBUG("quit Response func, fd=", conn->getfd());
@@ -148,7 +163,7 @@ void Server::connect(const RTcpConnPtr& conn)
             if (Request::ParseState::Complete != context.request_.state_)
                 context.serHandle(Context::ServerHandle::Close);
 
-            return handleConnect(conn, context);
+            handleConnect(conn, context);
         });
 
     connectFunc_(context);

@@ -48,7 +48,7 @@ public:
     void setDisconnectFunc(DisconnectFunc func);
 
 private:
-    void handleConnect(const RTcpConnPtr& conn, Context& context);
+    void handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuffer& buffer);
 
     void onMessage(const RTcpConnPtr& conn, PacketBuffer& buffer, Timestamp timestamp);
     void connect(const RTcpConnPtr& conn);

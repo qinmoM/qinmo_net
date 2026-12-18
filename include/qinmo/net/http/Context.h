@@ -172,6 +172,8 @@ private:
     qinmo::net::RTcpConnPtr conn_;
     HttpParse parse_;
 
+    PacketBuffer* buffer = nullptr;     // For friend classes. Honestly, this is a bad idea.
+
     ServerHandle handle_ = ServerHandle::None;
     Error lastError_ = Error::None;
     const bool isSaveBody_;
