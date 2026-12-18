@@ -134,7 +134,8 @@ void Server::connect(const RTcpConnPtr& conn)
                 Request::ParseState::Body == context.request_.state_,
                 BodyFrame::CloseDelimited == context.request_.frame_);
 
-            if (BodyFrame::CloseDelimited == context.request_.frame_)
+            if (BodyFrame::CloseDelimited == context.request_.frame_ &&
+                Request::ParseState::Body == context.request_.state_ )
             {
                 context.request_.state_ = Request::ParseState::Complete;
 
