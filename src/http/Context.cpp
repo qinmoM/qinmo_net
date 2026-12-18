@@ -354,7 +354,6 @@ Context::Context(qinmo::net::RTcpConnPtr conn, bool isSaveBody)
 
 void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, MessageFunc& message, ContextFunc& complete)
 {
-    ServerHandle handle = ServerHandle::None;
     while (true)
     {
         // obtain the current buffer data
@@ -372,7 +371,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
             if (!parse_.parseRequestLine(sv.subview(0, pos), request_.method_, request_.path_, request_.query_, request_.version_))
             {
                 request_.state_ = Request::ParseState::Error;
-                handle = ServerHandle::Close;
+                serHandle(ServerHandle::Close);
                 QINMO_DEBUG("Parse request-line failed: ", sv);
                 break;
             }
@@ -396,7 +395,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
             if (0 != pos && !parse_.parseHeader(sv.subview(0, pos), request_.headers_))
             {
                 request_.state_ = Request::ParseState::Error;
-                handle = ServerHandle::Close;
+                serHandle(ServerHandle::Close);
                 QINMO_DEBUG("Parse Header failed: ", sv);
                 break;
             }
@@ -412,7 +411,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                 // verify header
                 if (!parse_.verifyHeaders(request_))
                 {
-                    handle = ServerHandle::Close;
+                    serHandle(ServerHandle::Close);
                     break;
                 }
 
@@ -473,7 +472,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
 
                     if (0 == pos)
                     {
-                        handle = ServerHandle::Close;
+                        serHandle(ServerHandle::Close);
                         break;
                     }
 
@@ -563,13 +562,9 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
         }
         else if (Request::ParseState::Complete == request_.state_)
         {
-            // if (Response::State::Complete == response_.state_)
-            //     reset();
-
             break;
         }
     }
-    serHandle(handle);
 }
 
 void Context::reset()
@@ -602,27 +597,15 @@ void Context::checkKeepAlive(bool checkRequest)
         return;
 
     if (response_.isKeepAlive_)
-        serHandle(ServerHandle::Reset);
+        reset();
     else
         serHandle(ServerHandle::Shutdown);
 }
 
 void Context::serHandle(ServerHandle handle)
 {
-    if (ServerHandle::Close == handle_ || ServerHandle::None == handle || handle_ == handle)
-        return;
-
     if (ServerHandle::None == handle_ || ServerHandle::Close == handle)
-    {
         handle_ = handle;
-        return;
-    }
-
-    if ((ServerHandle::Reset == handle && ServerHandle::Shutdown == handle_)
-        || (ServerHandle::Shutdown == handle && ServerHandle::Reset == handle_))
-    {
-        QINMO_ERROR("reset and shutdown cannot be called together");
-    }
 }
 
 bool Context::responseError()
