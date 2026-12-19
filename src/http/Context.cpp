@@ -693,6 +693,23 @@ bool Context::fillDefault()
     if (!parse_.isValid(response_.stateCode_))
         response_.stateCode_ = StateCode::Code200;
 
+    if (response_.stateMessage_.empty())
+    {
+        switch (response_.stateCode_)
+        {
+            case StateCode::Code200: response_.stateMessage_ = std::string("OK"); break;
+            case StateCode::Code201: response_.stateMessage_ = std::string("Created"); break;
+            case StateCode::Code400: response_.stateMessage_ = std::string("Bad Request"); break;
+            case StateCode::Code403: response_.stateMessage_ = std::string("Forbidden"); break;
+            case StateCode::Code404: response_.stateMessage_ = std::string("Not Found"); break;
+            case StateCode::Code500: response_.stateMessage_ = std::string("Internal Server Error"); break;
+            default:
+            {
+                QINMO_ERROR("Unreachable in normal logic");
+            }
+        }
+    }
+
     if (!response_.isSetKeepAlive_)
     {
         response_.isSetKeepAlive_ = true;
