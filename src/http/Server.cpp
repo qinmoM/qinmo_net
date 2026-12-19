@@ -150,7 +150,8 @@ void Server::connect(const RTcpConnPtr& conn)
 
                 while (!context.isWaterMark_
                     && Response::State::HeadersSent == context.response_.state_
-                    && Request::ParseState::Error != context.request_.state_)
+                    && (Request::ParseState::Body == context.request_.state_ ||
+                        Request::ParseState::Complete == context.request_.state_) )
                 {
                     bodyFunc_(context);
                     handleConnect(conn, context, *context.buffer);
