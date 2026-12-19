@@ -285,8 +285,11 @@ public:
             case StateCode::Code200:
             case StateCode::Code201:
             case StateCode::Code400:
+            case StateCode::Code401:
             case StateCode::Code403:
             case StateCode::Code404:
+            case StateCode::Code409:
+            case StateCode::Code422:
             case StateCode::Code500:
                 return true;
             default:

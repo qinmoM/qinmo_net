@@ -700,8 +700,11 @@ bool Context::fillDefault()
             case StateCode::Code200: response_.stateMessage_ = std::string("OK"); break;
             case StateCode::Code201: response_.stateMessage_ = std::string("Created"); break;
             case StateCode::Code400: response_.stateMessage_ = std::string("Bad Request"); break;
+            case StateCode::Code401: response_.stateMessage_ = std::string("Unauthorized"); break;
             case StateCode::Code403: response_.stateMessage_ = std::string("Forbidden"); break;
             case StateCode::Code404: response_.stateMessage_ = std::string("Not Found"); break;
+            case StateCode::Code409: response_.stateMessage_ = std::string("Conflict"); break;
+            case StateCode::Code422: response_.stateMessage_ = std::string("Unprocessable Content"); break;
             case StateCode::Code500: response_.stateMessage_ = std::string("Internal Server Error"); break;
             default:
             {
@@ -754,8 +757,11 @@ std::string Context::formatHeader() const
         case StateCode::Code200: res += "200"; break;
         case StateCode::Code201: res += "201"; break;
         case StateCode::Code400: res += "400"; break;
+        case StateCode::Code401: res += "401"; break;
         case StateCode::Code403: res += "403"; break;
         case StateCode::Code404: res += "404"; break;
+        case StateCode::Code409: res += "409"; break;
+        case StateCode::Code422: res += "422"; break;
         case StateCode::Code500: res += "500"; break;
         default:
         {

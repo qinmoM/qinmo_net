@@ -17,8 +17,11 @@ enum class StateCode
     Code200,        // ok
     Code201,        // created
     Code400,        // bad request(format error...)
+    Code401,        // unauthorized
     Code403,        // forbidden
     Code404,        // not found
+    Code409,        // conflict resource state
+    Code422,        // unprocessable content
     Code500         // internal server error
 };
 
