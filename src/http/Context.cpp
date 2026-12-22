@@ -403,7 +403,7 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
             }
 
             // parse successful
-            QINMO_DEBUG("Rarse Header successful: ", sv.subview(0, pos));
+            QINMO_DEBUG("Parse Header successful: ", sv.subview(0, pos));
             std::string s;
             buffer.retrieveString(pos + 2, s);
 
@@ -546,17 +546,12 @@ void Context::parse(qinmo::net::PacketBuffer& buffer, ContextFunc& headers, Mess
                     }
                 }
             }
-            else if (BodyFrame::CloseDelimited == request_.frame_)
+            else
             {
-                std::string s;
-                buffer.retrieveAll(s);
-
-                // modify state
-                if (isSaveBody_)
-                    request_.body_.append(s);
-
-                if (message)
-                    message(*this, qinmo::StringView(s.data(), s.size()));
+                request_.state_ = Request::ParseState::Error;
+                serHandle(ServerHandle::Close);
+                QINMO_DEBUG("only length or chunked in request");
+                break;
             }
         }
         else if (Request::ParseState::Complete == request_.state_)
@@ -716,9 +711,7 @@ bool Context::fillDefault()
     if (!response_.isSetKeepAlive_)
     {
         response_.isSetKeepAlive_ = true;
-        if (BodyFrame::CloseDelimited == request_.frame_)
-            response_.isKeepAlive_ = false;
-        else if (!request_.headers_.has("Connection"))
+        if (!request_.headers_.has("Connection"))
             response_.isKeepAlive_ = (Version::Http11 == response_.version_);
         else
             response_.isKeepAlive_ = request_.isKeepAlive_;

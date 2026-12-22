@@ -187,10 +187,8 @@ public:
         }
         else
         {
-            if (request.isKeepAlive_)
-                return false;
-
-            request.frame_ = BodyFrame::CloseDelimited;
+            request.frame_ = BodyFrame::Length;
+            request.length_ = 0;
         }
 
         return true;
