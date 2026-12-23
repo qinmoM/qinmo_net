@@ -111,10 +111,10 @@ public:
         return true;
     }
 
-    /// @note - when the `path` can match multiple pattern, the route that wae registered first takes precedence.
-    /// @note such as `/api/{id}/load` is before `/api/123/{method}`, the `/api/123/load` will match `/api//{method}`
+    /// @note - when the `path` can match multiple pattern, the route that was registered first takes precedence.
+    /// @note such as `/api/{id}/load` is before `/api/123/{method}`, the `/api/123/load` will match `/api/{id}/load`
     /// @note - the dynamic param do not match empty path segment.
-    /// @note such as the patterns are `/api/{id}/load` and `/api//{method}`, the `/api//load` will match `/api//{method}`
+    /// @note such as `/api/{id}/load` is before `/api//{method}`, but the `/api//load` will match `/api//{method}`
     RouteResult<RouteType> match(Method method, qinmo::StringView path)
     {
         RouteResult<RouteType> res;
