@@ -94,8 +94,6 @@ void Headers::add(qinmo::StringView name, qinmo::StringView value)
         c = qinmo::toLower(c);
 
     std::string v(value.data(), value.size());
-    for (char& c : v)
-        c = qinmo::toLower(c);
 
     position_[n].push_back(headers_.size());
     headers_.emplace_back(std::string(name.data(), name.size()), v);
