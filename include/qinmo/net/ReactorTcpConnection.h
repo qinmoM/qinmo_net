@@ -78,7 +78,8 @@ public:
     bool getIsConnect() const;
     /// @return always return true after the peer shutdown
     bool getIsPeerShutdown() const;
-    EventLoop& getLoop() const;
+    EventLoop& getLoop() noexcept;
+    const EventLoop& getLoop() const noexcept;
     InetAddr getLocalAddr() const;
     InetAddr getPeerAddr() const;
 

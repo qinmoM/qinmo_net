@@ -33,6 +33,8 @@ public:
     /// @param func the thread initilization function
     /// @note must start loop.loop()
     void start(EventLoopThread::EventLoopThreadInitFunc func = [](EventLoop&) -> void { });
+    EventLoop& getLoop() noexcept;
+    const EventLoop& getLoop() const noexcept;
 
     void setConnectFunc(const ConnectFunc& f);
     void setDisconnectFunc(const DisconnectFunc& f);

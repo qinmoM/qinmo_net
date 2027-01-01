@@ -30,9 +30,14 @@ void ReactorTcpClient::stopConnecting()
 
 
 
-EventLoop& ReactorTcpClient::getEventLoop()
+EventLoop& ReactorTcpClient::getLoop() noexcept
 {
-    return core_->getEventLoop();
+    return core_->getLoop();
+}
+
+const EventLoop& ReactorTcpClient::getLoop() const noexcept
+{
+    return core_->getLoop();
 }
 
 bool ReactorTcpClient::isConnect() const
@@ -177,7 +182,12 @@ void ReactorTcpClientCore::stopConnecting()
 
 
 
-EventLoop& ReactorTcpClientCore::getEventLoop()
+EventLoop& ReactorTcpClientCore::getLoop() noexcept
+{
+    return loop_;
+}
+
+const EventLoop& ReactorTcpClientCore::getLoop() const noexcept
 {
     return loop_;
 }

@@ -108,6 +108,17 @@ void ReactorTcpServer::start(EventLoopThread::EventLoopThreadInitFunc func)
     );
 }
 
+EventLoop& ReactorTcpServer::getLoop() noexcept
+{
+    return loop_;
+}
+
+const EventLoop& ReactorTcpServer::getLoop() const noexcept
+{
+    return loop_;
+}
+
+
 void ReactorTcpServer::newConnect(Timestamp time)
 {
     InetAddr peerAddr;

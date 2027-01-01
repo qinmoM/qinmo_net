@@ -33,7 +33,8 @@ public:
     /// @note has no effect after connection succeeds
     void stopConnecting();
 
-    EventLoop& getEventLoop();
+    EventLoop& getLoop() noexcept;
+    const EventLoop& getLoop() const noexcept;
     bool isConnect() const;
     bool isRetry() const;
     void setRetry(bool enable);
@@ -74,7 +75,8 @@ public:
     /// @note has no effect after connection succeeds
     void stopConnecting();
 
-    EventLoop& getEventLoop();
+    EventLoop& getLoop() noexcept;
+    const EventLoop& getLoop() const noexcept;
     bool isConnect() const;
     bool isRetry() const;
     void setRetry(bool enable);

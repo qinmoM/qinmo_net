@@ -81,7 +81,12 @@ bool ReactorTcpConnection::getIsPeerShutdown() const
     return isPeerShutdown_;
 }
 
-EventLoop& ReactorTcpConnection::getLoop() const
+EventLoop& ReactorTcpConnection::getLoop() noexcept
+{
+    return loop_;
+}
+
+const EventLoop& ReactorTcpConnection::getLoop() const noexcept
 {
     return loop_;
 }
