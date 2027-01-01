@@ -3,8 +3,7 @@
 int main()
 {
     using namespace qinmo::net;
-
-    EventLoop loop;
+    EventLoop& loop = EventLoop::instance();
 
     loop.timerAfter(
         5.0,

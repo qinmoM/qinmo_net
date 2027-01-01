@@ -21,6 +21,9 @@ using DisconnectFunc = ContextFunc;
 class Server
 {
 public:
+    Server(const InetAddr& listenAddr, unsigned int numThread = 0, bool isSaveBody = true, std::size_t waterMark = 1024 * 1024 * 1, bool reusePort = false);
+    /// @brief version of binds `EventLoop`
+    /// @note Use with caution; ensure the thread hosting `loop` outlives the current thread !!!
     Server(EventLoop& loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool isSaveBody = true, std::size_t waterMark = 1024 * 1024 * 1, bool reusePort = false);
     ~Server();
 
@@ -48,6 +51,8 @@ public:
     void setDisconnectFunc(DisconnectFunc func);
 
 private:
+    void init();
+
     void handleConnect(const RTcpConnPtr& conn, Context& context);
     void handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuffer& buffer);
 

@@ -12,17 +12,15 @@ Simple example1(Linux-Only):
 
 int main()
 {
-    qinmo::net::EventLoop loop;
-
     qinmo::net::InetAddr addr;
     // addr.setIP(...);
     // addr.setPort(...);
-    qinmo::net::TcpServer server(&loop, addr, 0);
+    qinmo::net::TcpServer server(addr, 0);
     // server.setConnectFunc(...);
     // server.setDisconnectFunc(...);
 
     server.start();
-    loop.loop();
+    EventLoop::run();
 
     return 0;
 }

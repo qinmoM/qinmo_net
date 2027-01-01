@@ -5,12 +5,10 @@ int main()
     using namespace qinmo;
     using namespace qinmo::net;
 
-    EventLoop loop;
-
     InetAddr addr(true);
     addr.setIP("192.168.233.90");
     addr.setPort(7129);
-    TcpServer server(&loop, addr, 1);
+    TcpServer server(addr, 1);
     server.setConnectFunc(
         [](const RTcpConnPtr& conn) ->void
         {
@@ -37,7 +35,7 @@ int main()
     );
 
     server.start();
-    loop.loop();
+    EventLoop::run(); // EventLoop::instance().loop(); // server.getLoop().loop();
 
     return 0;
 }

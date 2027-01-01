@@ -30,12 +30,10 @@ int main()
     using namespace qinmo;
     using namespace qinmo::net;
 
-    EventLoop loop;
-
     InetAddr addr(true);
     addr.setIP("127.0.0.1");
     addr.setPort(7129);
-    TcpServer server(&loop, addr, 4);
+    TcpServer server(addr, 4);
     server.setMessageFunc(
         [](const RTcpConnPtr& conn, PacketBuffer& buffer, Timestamp time) -> void
         {
@@ -52,7 +50,7 @@ int main()
     );
 
     server.start();
-    loop.loop();
+    EventLoop::run(); // EventLoop::instance().loop(); // server.getLoop().loop();
 
     return 0;
 }

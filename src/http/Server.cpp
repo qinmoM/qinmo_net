@@ -4,26 +4,20 @@
 namespace qinmo::net::http
 {
 
+Server::Server(const InetAddr& listenAddr, unsigned int numThread, bool isSaveBody, std::size_t waterMark, bool reusePort)
+    : server_(listenAddr, numThread, reusePort, true)
+    , isSaveBody_(isSaveBody)
+    , waterMark_(waterMark)
+{
+    init();
+}
+
 Server::Server(EventLoop& loop, const InetAddr& listenAddr, unsigned int numThread, bool isSaveBody, std::size_t waterMark, bool reusePort)
     : server_(loop, listenAddr, numThread, reusePort, true)
     , isSaveBody_(isSaveBody)
     , waterMark_(waterMark)
 {
-    server_.setConnectFunc(
-        [this](const RTcpConnPtr& conn)
-        {
-            connect(conn);
-        });
-    server_.setDisconnectFunc(
-        [this](const RTcpConnPtr& conn)
-        {
-            disconnect(conn);
-        });
-    server_.setMessageFunc(
-        [this](const RTcpConnPtr& conn, PacketBuffer& buffer, Timestamp timestamp)
-        {
-            onMessage(conn, buffer, timestamp);
-        });
+    init();
 }
 
 Server::~Server() { }
@@ -70,6 +64,26 @@ void Server::setDisconnectFunc(DisconnectFunc func)
 
 
 
+void Server::init()
+{
+    server_.setConnectFunc(
+        [this](const RTcpConnPtr& conn)
+        {
+            connect(conn);
+        });
+    server_.setDisconnectFunc(
+        [this](const RTcpConnPtr& conn)
+        {
+            disconnect(conn);
+        });
+    server_.setMessageFunc(
+        [this](const RTcpConnPtr& conn, PacketBuffer& buffer, Timestamp timestamp)
+        {
+            onMessage(conn, buffer, timestamp);
+        });
+}
+
+
 void Server::handleConnect(const RTcpConnPtr& conn, Context& context)
 {
     Context::ServerHandle handle = context.handle_;
@@ -112,7 +126,6 @@ void Server::handleConnect(const RTcpConnPtr& conn, Context& context, PacketBuff
         }
     }
 }
-
 
 
 void Server::onMessage(const RTcpConnPtr& conn, PacketBuffer& buffer, Timestamp timestamp)

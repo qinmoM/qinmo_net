@@ -3,11 +3,10 @@
 int main()
 {
     using namespace qinmo::net;
-    EventLoop loop;
     InetAddr addr;
     addr.setIP("192.168.139.90");
     addr.setPort(7129);
-    http::Server server(&loop, addr, 1);
+    http::Server server(addr, 1);
 
     // define route rules
     enum class RouteType
@@ -65,7 +64,7 @@ int main()
         });
 
     server.start();
-    loop.loop();
+    EventLoop::run(); // EventLoop::instance().loop(); // server.getLoop().loop();
 
     return 0;
 }

@@ -126,40 +126,107 @@ int main()
     // TEMP_EOE(bufIn.retrieveAll(s), "retrieveAll");
     // std::cout << "len:" << len << ", size:" << headerNumbet << ", text:" << s << std::endl;
 
-    using namespace qinmo::net;
-    using namespace qinmo;
+    // using namespace qinmo::net;
+    // using namespace qinmo;
 
-    EventLoop loop;
+    // EventLoop loop;
 
-    InetAddr addr;
-    addr.setIP("192.168.233.90");
-    addr.setPort(7129);
-    ReactorTcpServer server(&loop, addr, 2);
+    // InetAddr addr;
+    // addr.setIP("192.168.233.90");
+    // addr.setPort(7129);
+    // ReactorTcpServer server(&loop, addr, 2);
 
-    server.setConnectFunc(
-        [](const RTcpConnPtr& conn) -> void
-        {
-            qinmo::print("connection come. fd=", conn->getfd(), ", local:", conn->getLocalAddr().getIP(), ", peer:", conn->getPeerAddr().getIP());
-        }
-    );
-    server.setDisconnectFunc(
-        [](const RTcpConnPtr& conn) -> void
-        {
-            qinmo::print("disconnection. fd=", conn->getfd(), ", local:", conn->getLocalAddr().getIP(), ", peer:", conn->getPeerAddr().getIP());
-        }
-    );
-    server.setMessageFunc(
-        [](const RTcpConnPtr& conn, PacketBuffer& buf, Timestamp time) -> void
-        {
-            std::string s;
-            buf.retrieveAll(s);
-            qinmo::print("receive message:", s, " fd=", conn->getfd());
-            conn->send(s);
-        }
-    );
+    // server.setConnectFunc(
+    //     [](const RTcpConnPtr& conn) -> void
+    //     {
+    //         qinmo::print("connection come. fd=", conn->getfd(), ", local:", conn->getLocalAddr().getIP(), ", peer:", conn->getPeerAddr().getIP());
+    //     }
+    // );
+    // server.setDisconnectFunc(
+    //     [](const RTcpConnPtr& conn) -> void
+    //     {
+    //         qinmo::print("disconnection. fd=", conn->getfd(), ", local:", conn->getLocalAddr().getIP(), ", peer:", conn->getPeerAddr().getIP());
+    //     }
+    // );
+    // server.setMessageFunc(
+    //     [](const RTcpConnPtr& conn, PacketBuffer& buf, Timestamp time) -> void
+    //     {
+    //         std::string s;
+    //         buf.retrieveAll(s);
+    //         qinmo::print("receive message:", s, " fd=", conn->getfd());
+    //         conn->send(s);
+    //     }
+    // );
 
-    server.start();
-    loop.loop();
+    // server.start();
+    // loop.loop();
+
+
+
+    
+    // using namespace qinmo::net;
+    // InetAddr addr;
+    // addr.setIP("192.168.139.90");
+    // addr.setPort(7129);
+    // http::Server server(addr, 1);
+
+    // // define route rules
+    // enum class RouteType
+    // {
+    //     None,
+    //     Specify
+    // };
+    // http::RouteRules<RouteType> rules(RouteType::None);
+    // rules.add(http::Method::Get, "/api/{id}", RouteType::Specify);
+
+    // // handle contexts of routeResult
+    // Contexts<http::RouteResult<RouteType>> routes;
+    // server.setConnectFunc(
+    //     [&routes](http::Context& context)
+    //     {
+    //         routes.add(context.conConnection());
+    //     });
+    // server.setDisconnectFunc(
+    //     [&routes](http::Context& context)
+    //     {
+    //         routes.release(context.conConnection());
+    //     });
+    // server.setHeadersFunc(
+    //     [&routes, &rules](http::Context& context)
+    //     {
+    //         routes.getContext(context.conConnection()) = rules.match(context.reqMethod(), context.reqPath());
+    //     });
+
+    // // acquire route
+    // server.setCompleteFunc(
+    //     [&routes](http::Context& context)
+    //     {
+    //         auto route = routes.getContext(context.conConnection());
+    //         if (!route.isMatched())
+    //         {
+    //             context.resSetStateCode(http::StateCode::Code400);
+    //             context.resSetStateMessage("bad request");
+    //             context.resEnd();
+    //             return;
+    //         }
+
+    //         switch (route.getRoute())
+    //         {
+    //             case RouteType::None:
+    //             {
+    //                 // ...
+    //             }
+    //             case RouteType::Specify:
+    //             {
+    //                 qinmo::Optional<std::string> id = route.getParam("id");
+    //                 // ...
+    //             }
+    //         }
+    //         context.resEnd();
+    //     });
+
+    // server.start();
+    // EventLoop::run(); // EventLoop::instance().loop(); // server.getLoop().loop();
 
     return 0;
 }

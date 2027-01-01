@@ -2,8 +2,6 @@
 
 int main()
 {
-    qinmo::net::EventLoop loop;
-
     qinmo::net::InetAddr addr;
     addr.setIP("192.168.139.90");
     addr.setPort(7129);
@@ -12,7 +10,7 @@ int main()
     // you can make multiple contexts at the same time
     // qinmo::net::Contexts<...> other;
 
-    qinmo::net::TcpServer server(&loop, addr);
+    qinmo::net::TcpServer server(addr);
     server.setConnectFunc(
         [&fds](const qinmo::net::RTcpConnPtr& conn) -> void
         {
@@ -36,7 +34,7 @@ int main()
         });
 
     server.start();
-    loop.loop();
+    qinmo::net::EventLoop::run(); // qinmo::net::EventLoop::instance().loop(); // server.getLoop().loop();
 
     return 0;
 }
