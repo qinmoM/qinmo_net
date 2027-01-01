@@ -9,7 +9,7 @@ namespace qinmo
 namespace net
 {
 
-TimerManager::TimerManager(EventLoop* loop)
+TimerManager::TimerManager(EventLoop& loop)
     : loop_(loop)
     , fd_(qinmo::detail::timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC))
     , channel_(loop_, fd_)
@@ -37,7 +37,7 @@ TimerID TimerManager::addEvent(TimerFunc func, Timestamp when, double interval)
 {
     Timer* tPtr = new Timer(func, when, interval);
 
-    loop_->runInLoop(
+    loop_.runInLoop(
         [this, tPtr]()
         {
             std::unique_ptr<Timer> timerPtr(tPtr);
@@ -55,7 +55,7 @@ TimerID TimerManager::addEvent(TimerFunc func, Timestamp when, double interval)
 
 void TimerManager::cancelEvent(TimerID id)
 {
-    loop_->runInLoop(
+    loop_.runInLoop(
         [this, id]()
         {
             auto it = timers_.find(id.seq_);

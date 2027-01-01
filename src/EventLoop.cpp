@@ -14,14 +14,19 @@ EventLoop& EventLoop::instance()
     return loop;
 }
 
+void EventLoop::run()
+{
+    instance().loop();
+}
+
 
 EventLoop::EventLoop()
-    : poller_(Poller::create(this))
+    : poller_(Poller::create(*this))
     , pollerReturnTime_(0)
     , timeoutMs_(2000)
     , wakeupfd_(qinmo::detail::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC))
-    , wakeupChannel_(new Channel(wakeupfd_))
-    , timerManager_(this)
+    , wakeupChannel_(new Channel(*this, wakeupfd_))
+    , timerManager_(*this)
     , tid_(qinmo::detail::getTid())
     , quit_(false)
     , looping_(false)

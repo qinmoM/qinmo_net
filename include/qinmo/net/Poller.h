@@ -23,7 +23,7 @@ class Poller
 public:
     /// @brief get instance of Poller subclass (automatically determined at compile-time)
     /// @return unique pointer of Poller subclass
-    static std::unique_ptr<Poller> create(EventLoop* eventLoop);
+    static std::unique_ptr<Poller> create(EventLoop& eventLoop);
 
 public:
     /// @brief do NOT call the constructor directly, use the supplied 'create' instead

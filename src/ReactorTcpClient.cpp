@@ -5,7 +5,11 @@
 namespace qinmo::net
 {
 
-ReactorTcpClient::ReactorTcpClient(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting)
+ReactorTcpClient::ReactorTcpClient(const InetAddr& serverAddr, bool isKeepWriting)
+    : core_(std::make_shared<detail::ReactorTcpClientCore>(EventLoop::instance(), serverAddr, isKeepWriting))
+{ }
+
+ReactorTcpClient::ReactorTcpClient(EventLoop& loop, const InetAddr& serverAddr, bool isKeepWriting)
     : core_(std::make_shared<detail::ReactorTcpClientCore>(loop, serverAddr, isKeepWriting))
 { }
 
@@ -26,7 +30,7 @@ void ReactorTcpClient::stopConnecting()
 
 
 
-EventLoop* ReactorTcpClient::getEventLoop()
+EventLoop& ReactorTcpClient::getEventLoop()
 {
     return core_->getEventLoop();
 }
@@ -79,7 +83,7 @@ void ReactorTcpClient::setPeerShutdownFunc(const PeerShutdownFunc& f)
 namespace detail
 {
 
-ReactorTcpClientCore::ReactorTcpClientCore(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting)
+ReactorTcpClientCore::ReactorTcpClientCore(EventLoop& loop, const InetAddr& serverAddr, bool isKeepWriting)
     : loop_(loop)
     , serverAddr_(serverAddr)
     , state_(ClientState::kDisconnect)
@@ -107,14 +111,14 @@ ReactorTcpClientCore::~ReactorTcpClientCore()
 
     if (conn)
     {
-        loop_->queueInLoop( [conn]() { conn->handleClose(); } );
+        loop_.queueInLoop( [conn]() { conn->handleClose(); } );
     }
     else
     {
         if (ClientState::kConnecting == state_)
         {
             Channel* channelPtr = channel_.release();
-            loop_->queueInLoop(
+            loop_.queueInLoop(
                 [channelPtr]() -> void
                 {
                     if (nullptr == channelPtr)
@@ -137,7 +141,7 @@ void ReactorTcpClientCore::connect()
 
     needStart_.store(true);
     std::shared_ptr<ReactorTcpClientCore> self = shared_from_this();
-    loop_->runInLoop( [self]() { self->start(); } );
+    loop_.runInLoop( [self]() { self->start(); } );
 }
 
 void ReactorTcpClientCore::disconnect()
@@ -151,7 +155,7 @@ void ReactorTcpClientCore::disconnect()
     }
 
     if (conn)
-        loop_->runInLoop( [conn]() -> void { conn->shutdown(); } );
+        loop_.runInLoop( [conn]() -> void { conn->shutdown(); } );
     else
         stopConnecting();
 }
@@ -173,7 +177,7 @@ void ReactorTcpClientCore::stopConnecting()
 
 
 
-EventLoop* ReactorTcpClientCore::getEventLoop()
+EventLoop& ReactorTcpClientCore::getEventLoop()
 {
     return loop_;
 }
@@ -228,7 +232,7 @@ void ReactorTcpClientCore::removeChannel()
     channel_->disableAll();
     channel_->remove();
     std::shared_ptr<ReactorTcpClientCore> self = shared_from_this();
-    loop_->queueInLoop( [self]() -> void { self->channel_.reset(); } );
+    loop_.queueInLoop( [self]() -> void { self->channel_.reset(); } );
 }
 
 void ReactorTcpClientCore::start()
@@ -314,7 +318,7 @@ void ReactorTcpClientCore::retry()
     {
         QINMO_INFO("Retry to connect ", serverAddr_.getIP(), ":", serverAddr_.getPort(), " in ", retryMs_, " milliseconds.");
         std::weak_ptr<ReactorTcpClientCore> weakSelf = shared_from_this();
-        loop_->timerAfter(
+        loop_.timerAfter(
             retryMs_ / 1000,
             [weakSelf]() -> void
             {
@@ -386,7 +390,7 @@ void ReactorTcpClientCore::removeConnect()
         connection_.reset();
     }
 
-    loop_->queueInLoop( [conn]() -> void { conn->connectDestroyed(); } );
+    loop_.queueInLoop( [conn]() -> void { conn->connectDestroyed(); } );
     if (isRetry() && needStart_.load())
     {
         QINMO_INFO("Reconnect to ", serverAddr_.getIP(), ':', serverAddr_.getPort(), '.');

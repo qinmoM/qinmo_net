@@ -6,7 +6,7 @@ namespace qinmo
 namespace net
 {
 
-std::unique_ptr<Poller> Poller::create(EventLoop* eventLoop)
+std::unique_ptr<Poller> Poller::create(EventLoop& eventLoop)
 {
 #ifdef USE_EPOLL
     return std::unique_ptr<Poller>(new poller::EpollPoller(eventLoop));

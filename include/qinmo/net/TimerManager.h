@@ -15,7 +15,7 @@ namespace net
 class TimerManager
 {
 public:
-    explicit TimerManager(EventLoop* loop);
+    explicit TimerManager(EventLoop& loop);
     ~TimerManager();
 
     TimerManager(const TimerManager&) = delete;
@@ -36,7 +36,7 @@ private:
     using TimerEntry = std::pair<qinmo::Timestamp, uint64_t>;
 
 
-    EventLoop* loop_;
+    EventLoop& loop_;
 
     int fd_;
     Channel channel_;

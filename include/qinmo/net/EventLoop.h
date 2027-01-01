@@ -20,6 +20,7 @@ public:
 
 public:
     static EventLoop& instance();
+    static void run();
 
     void loop();
     void quit();

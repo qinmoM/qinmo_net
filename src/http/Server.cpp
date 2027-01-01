@@ -4,7 +4,7 @@
 namespace qinmo::net::http
 {
 
-Server::Server(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread, bool isSaveBody, std::size_t waterMark, bool reusePort)
+Server::Server(EventLoop& loop, const InetAddr& listenAddr, unsigned int numThread, bool isSaveBody, std::size_t waterMark, bool reusePort)
     : server_(loop, listenAddr, numThread, reusePort, true)
     , isSaveBody_(isSaveBody)
     , waterMark_(waterMark)

@@ -21,7 +21,7 @@ using DisconnectFunc = ContextFunc;
 class Server
 {
 public:
-    Server(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool isSaveBody = true, std::size_t waterMark = 1024 * 1024 * 1, bool reusePort = false);
+    Server(EventLoop& loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool isSaveBody = true, std::size_t waterMark = 1024 * 1024 * 1, bool reusePort = false);
     ~Server();
 
     Server(const Server&) = delete;

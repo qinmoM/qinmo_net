@@ -16,7 +16,10 @@ class ReactorTcpClient
 public:
     /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
     /// @note you must be manually call shutdown in`PeerShutdownFunc`, or shutdown in `WriteCompleteFunc` that triggered by send
-    ReactorTcpClient(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting = false);
+    ReactorTcpClient(const InetAddr& serverAddr, bool isKeepWriting = false);
+    /// @brief version of binds `EventLoop`
+    /// @note Use with caution; ensure the thread hosting `loop` outlives the current thread !!!
+    ReactorTcpClient(EventLoop& loop, const InetAddr& serverAddr, bool isKeepWriting = false);
 
     ReactorTcpClient(const ReactorTcpClient&) = delete;
     ReactorTcpClient& operator=(const ReactorTcpClient&) = delete;
@@ -30,7 +33,7 @@ public:
     /// @note has no effect after connection succeeds
     void stopConnecting();
 
-    EventLoop* getEventLoop();
+    EventLoop& getEventLoop();
     bool isConnect() const;
     bool isRetry() const;
     void setRetry(bool enable);
@@ -56,7 +59,7 @@ class ReactorTcpClientCore
     : public std::enable_shared_from_this<ReactorTcpClientCore>
 {
 public:
-    ReactorTcpClientCore(EventLoop* loop, const InetAddr& serverAddr, bool isKeepWriting);
+    ReactorTcpClientCore(EventLoop& loop, const InetAddr& serverAddr, bool isKeepWriting);
     ~ReactorTcpClientCore();
 
     ReactorTcpClientCore(const ReactorTcpClientCore&) = delete;
@@ -71,7 +74,7 @@ public:
     /// @note has no effect after connection succeeds
     void stopConnecting();
 
-    EventLoop* getEventLoop();
+    EventLoop& getEventLoop();
     bool isConnect() const;
     bool isRetry() const;
     void setRetry(bool enable);
@@ -102,7 +105,7 @@ private:
     static constexpr int kInitRetryMs = 500;        // ms
     static constexpr int kMaxRetryMs = 1000 * 30;   // ms
 
-    EventLoop* loop_;
+    EventLoop& loop_;
     SocketTCP sock_;
     InetAddr serverAddr_;
     ClientState state_;
