@@ -41,24 +41,23 @@ qinmo::detail::ThreadIDType Thread::getID() const
 
 void Thread::start()
 {
-    if (started_.load())
-        return;
-
-    started_.store(true);
-    thread_ = std::thread(
-        [this]() -> void
-        {
-            qinmo::detail::ThreadIDType id = qinmo::detail::getTid();
-
+    bool expected = false;
+    if (started_.compare_exchange_strong(expected, true))
+    {
+        thread_ = std::thread(
+            [this]() -> void
             {
-                std::unique_lock<std::mutex> lock(mutex_);
-                id_ = id;
-            }
+                qinmo::detail::ThreadIDType id = qinmo::detail::getTid();
+                {
+                    std::unique_lock<std::mutex> lock(mutex_);
+                    id_ = id;
+                }
 
-            cv_.notify_all();
-            func_();
-        }
-    );
+                cv_.notify_all();
+                func_();
+            }
+        );
+    }
 
     std::unique_lock<std::mutex> lock(mutex_);
     cv_.wait(lock, [this]() -> bool { return qinmo::detail::g_ThreadIDTypeEmpty != id_; });
