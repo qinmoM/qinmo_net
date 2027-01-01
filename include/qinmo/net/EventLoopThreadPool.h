@@ -13,7 +13,7 @@ namespace net
 class EventLoopThreadPool
 {
 public:
-    EventLoopThreadPool(EventLoop* mainLoop, unsigned int numSubThread = 0);
+    EventLoopThreadPool(EventLoop& mainLoop, unsigned int numSubThread = 0);
     ~EventLoopThreadPool() = default;
 
     EventLoopThreadPool(const EventLoopThreadPool&) = delete;
@@ -30,12 +30,12 @@ public:
 
     /// @brief start loop
     /// @param func initialization function
-    void start(EventLoopThread::EventLoopThreadInitFunc func = [](EventLoop*) -> void {});
+    void start(EventLoopThread::EventLoopThreadInitFunc func = [](EventLoop&) -> void {});
     /// @brief fast get next EventLoop by polling
-    EventLoop* getNextLoop();
+    EventLoop& getNextLoop();
 
 private:
-    EventLoop* baseLoop_;
+    EventLoop& baseLoop_;
 
     std::vector<std::unique_ptr<EventLoopThread>> threads_;
     std::vector<EventLoop*> loops_;

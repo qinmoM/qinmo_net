@@ -19,16 +19,8 @@ public:
     using Functor = std::function<void()>;
 
 public:
-    EventLoop();
-    ~EventLoop();
+    static EventLoop& instance();
 
-    EventLoop(const EventLoop&) = delete;
-    EventLoop& operator=(const EventLoop&) = delete;
-
-    EventLoop(EventLoop&&) = delete;
-    EventLoop& operator=(EventLoop&&) = delete;
-
-public:
     void loop();
     void quit();
 
@@ -51,6 +43,16 @@ public:
     void timerCancel(TimerID id);
 
     bool isInCurrentThread() const;
+
+private:
+    EventLoop();
+    ~EventLoop();
+
+    EventLoop(const EventLoop&) = delete;
+    EventLoop& operator=(const EventLoop&) = delete;
+
+    EventLoop(EventLoop&&) = delete;
+    EventLoop& operator=(EventLoop&&) = delete;
 
 private:
     void pendingFunctors();

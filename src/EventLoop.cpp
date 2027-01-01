@@ -8,12 +8,19 @@ namespace qinmo
 namespace net
 {
 
+EventLoop& EventLoop::instance()
+{
+    static thread_local EventLoop loop;
+    return loop;
+}
+
+
 EventLoop::EventLoop()
     : poller_(Poller::create(this))
     , pollerReturnTime_(0)
     , timeoutMs_(2000)
     , wakeupfd_(qinmo::detail::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC))
-    , wakeupChannel_(new Channel(this, wakeupfd_))
+    , wakeupChannel_(new Channel(wakeupfd_))
     , timerManager_(this)
     , tid_(qinmo::detail::getTid())
     , quit_(false)

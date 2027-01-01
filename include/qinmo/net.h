@@ -6,7 +6,7 @@
  *      Low-level                : SocketTCP & SocketUDP
  *      Common non-net utilities : println, StringView, Logger ...
  * 
- * @version 5.7.4
+ * @version 6.0.0
  * @author qinmoM
  * @github https://github.com/qinmoM/qinmo_net
  */

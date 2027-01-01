@@ -7,7 +7,7 @@ namespace qinmo
 namespace net
 {
 
-Channel::Channel(EventLoop* eventLoop, int fd)
+Channel::Channel(EventLoop& eventLoop, int fd)
     : loop_(eventLoop)
     , tie_()
     , tied_(false)
@@ -38,7 +38,7 @@ void Channel::setRevents(poller::EventsType revt)
     revents_ = revt;
 }
 
-EventLoop* Channel::eventLoop() const
+EventLoop& Channel::eventLoop() const
 {
     return loop_;
 }
@@ -50,7 +50,7 @@ bool Channel::isInLoop() const
 
 void Channel::remove()
 {
-    loop_->removeChannel(*this);
+    loop_.removeChannel(*this);
 }
 
 void Channel::setReadEvent(TimeEventCallback ev)
@@ -148,7 +148,7 @@ void Channel::handle(Timestamp timestamp)
 
 void Channel::updateInEventLoop()
 {
-    loop_->setChannel(*this);
+    loop_.setChannel(*this);
 }
 
 } // namespace net

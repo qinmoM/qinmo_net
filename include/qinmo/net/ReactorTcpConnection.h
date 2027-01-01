@@ -64,7 +64,7 @@ class ReactorTcpConnection
 public:
     /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
     /// @note you must be manually call shutdown in`PeerShutdownFunc`, or shutdown in `WriteCompleteFunc` that triggered by send
-    ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting = false);
+    ReactorTcpConnection(EventLoop& loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting = false);
     ~ReactorTcpConnection();
 
     ReactorTcpConnection(const ReactorTcpConnection&) = delete;
@@ -78,7 +78,7 @@ public:
     bool getIsConnect() const;
     /// @return always return true after the peer shutdown
     bool getIsPeerShutdown() const;
-    EventLoop* getLoop() const;
+    EventLoop& getLoop() const;
     InetAddr getLocalAddr() const;
     InetAddr getPeerAddr() const;
 
@@ -129,7 +129,7 @@ private:
     friend class detail::ReactorTcpClientCore;
 
 private:
-    EventLoop* loop_;
+    EventLoop& loop_;
     RTcpConnState state_;
     bool isPeerShutdown_;
     bool isKeepWriting_;

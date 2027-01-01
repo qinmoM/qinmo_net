@@ -27,7 +27,7 @@ public:
 
 public:
     /// @brief do NOT call the constructor directly, use the supplied 'create' instead
-    Poller(EventLoop* eventLoop) : loop_(eventLoop) { }
+    Poller(EventLoop& eventLoop) : loop_(eventLoop) { }
 
     virtual ~Poller() = default;
 
@@ -52,7 +52,7 @@ public:
     virtual void removeChannel(Channel& channel) = 0;
 
 protected:
-    EventLoop* loop_;
+    EventLoop& loop_;
     std::unordered_map<int, Channel*> channels_;
 
 };

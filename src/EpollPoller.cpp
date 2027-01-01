@@ -10,7 +10,7 @@ namespace net
 namespace poller
 {
 
-EpollPoller::EpollPoller(EventLoop* eventLoop)
+EpollPoller::EpollPoller(EventLoop& eventLoop)
     : Poller(eventLoop)
     , epollfd_(::epoll_create1(EPOLL_CLOEXEC))
     , eventsbuf_(16)

@@ -31,6 +31,7 @@ EventLoop* EventLoopThread::start()
     started_.store(true);
     thread_.start();
 
+    // wait for the new thread to create `EventLoop`
     {
         std::unique_lock<std::mutex> lock(mutex_);
         cv_.wait(lock, [this]() -> bool { return nullptr != loop_; });
@@ -41,16 +42,18 @@ EventLoop* EventLoopThread::start()
 
 void EventLoopThread::threadFunc()
 {
-    EventLoop eventLoop;
+    // use `thread-local` variate to  invoke the user initialization function  in the new thread
+    EventLoop& loop = EventLoop::instance();
+    if (func_)
+        func_(loop);
 
-    if (func_) func_(&eventLoop);
-
+    // return the `loop` pointer to function `start`
     {
         std::unique_lock<std::mutex> lock(mutex_);
-        loop_ = &eventLoop;
+        loop_ = &loop;
     }
     cv_.notify_one();
-    eventLoop.loop();
+    loop.loop();
 
     // loop quit
     {

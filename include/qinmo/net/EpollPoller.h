@@ -16,7 +16,7 @@ namespace poller
 class EpollPoller : public Poller
 {
 public:
-    EpollPoller(EventLoop* eventLoop);
+    EpollPoller(EventLoop& eventLoop);
     ~EpollPoller();
 
     EpollPoller(const EpollPoller&) = delete;

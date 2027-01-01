@@ -16,7 +16,10 @@ class ReactorTcpServer
 public:
     /// @param isKeepWriting when peer shutdown: true to keep `WriteCompleteFunc` avaliable, false to close connection directly
     /// @note you must be manually call shutdown in`PeerShutdownFunc`, or shutdown in `WriteCompleteFunc` that triggered by send
-    ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool reusePort = false, bool isKeepWriting = false);
+    ReactorTcpServer(const InetAddr& listenAddr, unsigned int numThread = 0, bool reusePort = false, bool isKeepWriting = false);
+    /// @brief version of binds `EventLoop`
+    /// @note Use with caution; ensure the thread hosting `loop` outlives the current thread !!!
+    ReactorTcpServer(EventLoop& loop, const InetAddr& listenAddr, unsigned int numThread = 0, bool reusePort = false, bool isKeepWriting = false);
     ~ReactorTcpServer();
 
     ReactorTcpServer(const ReactorTcpServer&) = delete;
@@ -29,7 +32,7 @@ public:
     /// @brief start listen
     /// @param func the thread initilization function
     /// @note must start loop.loop()
-    void start(EventLoopThread::EventLoopThreadInitFunc func = [](EventLoop *) -> void { });
+    void start(EventLoopThread::EventLoopThreadInitFunc func = [](EventLoop&) -> void { });
 
     void setConnectFunc(const ConnectFunc& f);
     void setDisconnectFunc(const DisconnectFunc& f);
@@ -45,7 +48,7 @@ private:
     void removeConnect(const RTcpConnPtr& conn);
 
 private:
-    EventLoop* loop_;
+    EventLoop& loop_;
     std::unordered_map<int, RTcpConnPtr> rConnects_;
     std::unique_ptr<EventLoopThreadPool> threadPool_;
 

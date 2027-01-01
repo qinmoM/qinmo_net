@@ -9,7 +9,11 @@ namespace qinmo
 namespace net
 {
 
-ReactorTcpServer::ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, unsigned int numThread, bool reusePort, bool isKeepWriting)
+ReactorTcpServer::ReactorTcpServer(const InetAddr& listenAddr, unsigned int numThread, bool reusePort, bool isKeepWriting)
+    : ReactorTcpServer(EventLoop::instance(), listenAddr, numThread, reusePort, isKeepWriting)
+{ }
+
+ReactorTcpServer::ReactorTcpServer(EventLoop& loop, const InetAddr& listenAddr, unsigned int numThread, bool reusePort, bool isKeepWriting)
     : loop_(loop)
     , threadPool_(new EventLoopThreadPool(loop, numThread))
     , connect_(detail::defaultFuncConn)
@@ -24,11 +28,6 @@ ReactorTcpServer::ReactorTcpServer(EventLoop* loop, const InetAddr& listenAddr, 
     , numConn_(0)
 {
     QINMO_INFO("ReactorTcpServer create.");
-    if (!loop_)
-    {
-        QINMO_FATAL("EventLoop not be nullptr.");
-        std::exit(-1);
-    }
     if (!sock_.isValid())
     {
         QINMO_FATAL("Failed to create socket with nonblockOrDie.");
@@ -89,7 +88,7 @@ void ReactorTcpServer::start(EventLoopThread::EventLoopThreadInitFunc func)
     if (started_.load()) return;
 
     threadPool_->start(func);
-    loop_->runInLoop(
+    loop_.runInLoop(
         [this]()
         {
             QINMO_DEBUG("start listen.");
@@ -120,7 +119,7 @@ void ReactorTcpServer::newConnect(Timestamp time)
     }
     QINMO_TRACE("New client: ", numConn_.load(), ", fd: ", cli.getfd(), ", ip: ", peerAddr.getIP(), ", port: ", peerAddr.getPort(), ".");
 
-    EventLoop* subLoop = threadPool_->getNextLoop();
+    EventLoop& subLoop = threadPool_->getNextLoop();
     InetAddr localAddr = sock_.getLocalAddr();
     if (!localAddr.isValid())
         QINMO_ERROR("Falied to get TcpServer address. lfd=", sock_.getfd(), ", cfd=", cli.getfd());
@@ -152,14 +151,14 @@ void ReactorTcpServer::newConnect(Timestamp time)
         }
     );
 
-    subLoop->runInLoop( [this, conn]() -> void { conn->connectEstablished(); } );
+    subLoop.runInLoop( [this, conn]() -> void { conn->connectEstablished(); } );
 }
 
 void ReactorTcpServer::removeConnect(const RTcpConnPtr& conn)
 {
     QINMO_TRACE("ReactorTcpServer remove connection. cfd=", conn->getfd());
 
-    conn->getLoop()->queueInLoop(
+    conn->getLoop().queueInLoop(
         [this, conn]() -> void
         {
             rConnects_.erase(conn->getfd());

@@ -27,7 +27,7 @@ void defaultFuncClose() { }
 
 
 
-ReactorTcpConnection::ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting)
+ReactorTcpConnection::ReactorTcpConnection(EventLoop& loop, TcpConnect&& sock, const InetAddr& localAddr, const InetAddr& peerAddr, bool isKeepWriting)
     : loop_(loop)
     , sock_(std::move(sock))
     , channel_(loop, sock_.getfd())
@@ -47,11 +47,6 @@ ReactorTcpConnection::ReactorTcpConnection(EventLoop* loop, TcpConnect&& sock, c
     , inputBuffer_(0)
     , outputBuffer_(0)
 {
-    if (!loop_)
-    {
-        QINMO_FATAL("The EventLoop must not be nullptr.");
-        std::exit(-1);
-    }
     channel_.setReadEvent( [this](Timestamp time) -> void { handleRead(time); } );
     channel_.setWriteEvent( [this]() -> void { handleWrite(); } );
     channel_.setCloseEvent( [this]() -> void { handleClose(); } );
@@ -67,7 +62,7 @@ ReactorTcpConnection::~ReactorTcpConnection()
     QINMO_TRACE("ReactorTcpConnection disconnect : fd=", sock_.getfd(), ", state=", getStateStr().data());
 
     for (const TimerID& id : timers_)
-        loop_->timerCancel(id);
+        loop_.timerCancel(id);
 }
 
 
@@ -86,7 +81,7 @@ bool ReactorTcpConnection::getIsPeerShutdown() const
     return isPeerShutdown_;
 }
 
-EventLoop* ReactorTcpConnection::getLoop() const
+EventLoop& ReactorTcpConnection::getLoop() const
 {
     return loop_;
 }
@@ -147,7 +142,7 @@ TimerID ReactorTcpConnection::timerRepeatAt(Timestamp timestamp, double interval
     }
 
     std::weak_ptr<ReactorTcpConnection> weakPtr = shared_from_this();
-    TimerID id = loop_->timerRepeatAt(
+    TimerID id = loop_.timerRepeatAt(
         timestamp,
         intervalSeconds,
         [weakPtr, func]() -> void
@@ -169,21 +164,21 @@ TimerID ReactorTcpConnection::timerRepeatAfter(double beginSeconds, double inter
 void ReactorTcpConnection::timerCancel(TimerID id)
 {
     timers_.erase(id);
-    return loop_->timerCancel(id);
+    return loop_.timerCancel(id);
 }
 
 
 void ReactorTcpConnection::send(const std::string& str)
 {
     QINMO_DEBUG("send in connection: ", str.size(), " byte.");
-    if (loop_->isInCurrentThread())
+    if (loop_.isInCurrentThread())
     {
         sendInLoop(qinmo::StringView(str.data(), str.size()));
     }
     else
     {
         auto ptr = shared_from_this();
-        loop_->runInLoop(
+        loop_.runInLoop(
             [ptr, str]()
             {
                 ptr->sendInLoop(qinmo::StringView(str.data(), str.size()));
@@ -197,7 +192,7 @@ void ReactorTcpConnection::send(const PacketBuffer& buf)
     qinmo::StringView sv;
     buf.peekAll(sv);
     QINMO_DEBUG("send in connection: ", sv);
-    if (loop_->isInCurrentThread())
+    if (loop_.isInCurrentThread())
     {
         sendInLoop(sv);
     }
@@ -205,7 +200,7 @@ void ReactorTcpConnection::send(const PacketBuffer& buf)
     {
         auto ptr = shared_from_this();
         std::string str(sv.data(), sv.size());
-        loop_->runInLoop(
+        loop_.runInLoop(
             [ptr, str]()
             {
                 qinmo::StringView sv(str.data(), str.size());
@@ -232,7 +227,7 @@ void ReactorTcpConnection::sendInLoop(qinmo::StringView sv)
             if (len == sv.size() && writeCompleteFunc_)
             {
                 RTcpConnPtr self = shared_from_this();
-                loop_->queueInLoop(
+                loop_.queueInLoop(
                     [self]() -> void
                     {
                         self->writeCompleteFunc_(self);
@@ -258,7 +253,7 @@ void ReactorTcpConnection::sendInLoop(qinmo::StringView sv)
     if (highWaterMarkFunc_ && waterMark_ > oldSize && waterMark_ <= newSize)
     {
         RTcpConnPtr self = shared_from_this();
-        loop_->queueInLoop(
+        loop_.queueInLoop(
             [self, newSize]() -> void
             {
                 self->highWaterMarkFunc_(self, newSize);
@@ -278,7 +273,7 @@ void ReactorTcpConnection::sendInLoop(qinmo::StringView sv)
 void ReactorTcpConnection::setTcpNoDelay(bool enable)
 {
     RTcpConnPtr self = shared_from_this();
-    loop_->runInLoop(
+    loop_.runInLoop(
         [self, enable]() -> void
         {
             self->sock_.setTcpNoDelay(enable);
@@ -289,7 +284,7 @@ void ReactorTcpConnection::setTcpNoDelay(bool enable)
 void ReactorTcpConnection::shutdown()
 {
     RTcpConnPtr self = shared_from_this();
-    loop_->runInLoop(
+    loop_.runInLoop(
         [self]() -> void
         {
             if (RTcpConnState::Connected != self->state_ && RTcpConnState::Connecting != self->state_)
@@ -309,7 +304,7 @@ void ReactorTcpConnection::shutdown()
 void ReactorTcpConnection::close()
 {
     RTcpConnPtr self = shared_from_this();
-    loop_->queueInLoop(
+    loop_.queueInLoop(
         [self]() -> void
         {
             if (RTcpConnState::Connecting == self->state_ || RTcpConnState::Disconnected == self->state_)
@@ -439,7 +434,7 @@ void ReactorTcpConnection::handleWrite()
     if (writeCompleteFunc_)
     {
         RTcpConnPtr self = shared_from_this();
-        loop_->queueInLoop([self]() -> void { self->writeCompleteFunc_(self); });
+        loop_.queueInLoop([self]() -> void { self->writeCompleteFunc_(self); });
     }
 
     if (RTcpConnState::Disconnecting == state_)

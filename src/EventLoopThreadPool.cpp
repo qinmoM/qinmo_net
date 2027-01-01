@@ -7,7 +7,7 @@ namespace qinmo
 namespace net
 {
 
-EventLoopThreadPool::EventLoopThreadPool(EventLoop* mainLoop, unsigned int numSubThread)
+EventLoopThreadPool::EventLoopThreadPool(EventLoop& mainLoop, unsigned int numSubThread)
     : started_(false)
     , next_(0)
     , baseLoop_(mainLoop)
@@ -23,7 +23,7 @@ bool EventLoopThreadPool::started() const
 
 std::vector<EventLoop*> EventLoopThreadPool::getAllLoops()
 {
-    return loops_.size() > 0 ? loops_ : std::vector<EventLoop*>(1, baseLoop_);
+    return loops_.size() > 0 ? loops_ : std::vector<EventLoop*>(1, &baseLoop_);
 }
 
 void EventLoopThreadPool::start(EventLoopThread::EventLoopThreadInitFunc func)
@@ -45,11 +45,11 @@ void EventLoopThreadPool::start(EventLoopThread::EventLoopThreadInitFunc func)
         func(baseLoop_);
 }
 
-EventLoop* EventLoopThreadPool::getNextLoop()
+EventLoop& EventLoopThreadPool::getNextLoop()
 {
     if (0 == loops_.size()) return baseLoop_;
 
-    return loops_[next_++ % loops_.size()];
+    return *(loops_[next_++ % loops_.size()]);
 }
 
 } // namespace net

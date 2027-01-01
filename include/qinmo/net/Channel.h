@@ -32,7 +32,7 @@ public:
     using TimeEventCallback = std::function<void(qinmo::Timestamp)>;
 
 public:
-    Channel(EventLoop* eventLoop, int fd);
+    Channel(EventLoop& eventLoop, int fd);
 
     Channel(const Channel&) = delete;
     Channel& operator=(const Channel&) = delete;
@@ -45,7 +45,7 @@ public:
     int fd() const;
     poller::EventsType events() const;
     bool isInLoop() const;
-    EventLoop* eventLoop() const;
+    EventLoop& eventLoop() const;
 
     /// @brief bind a shared_ptr, Skip callback if ptr has been released
     void tie(const std::shared_ptr<void>& obj);
@@ -84,7 +84,7 @@ private:
     void updateInEventLoop();
 
 private:
-    EventLoop* loop_;
+    EventLoop& loop_;
     std::atomic<bool> isInLoop_;
 
     std::weak_ptr<void> tie_;

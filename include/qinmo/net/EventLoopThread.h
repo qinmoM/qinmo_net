@@ -13,11 +13,11 @@ class EventLoop;
 class EventLoopThread
 {
 public:
-    using EventLoopThreadInitFunc = std::function<void(EventLoop*)>;
+    using EventLoopThreadInitFunc = std::function<void(EventLoop&)>;
 
 public:
     /// @param func initialization function
-    EventLoopThread(EventLoopThreadInitFunc func = [](EventLoop*) -> void {});
+    EventLoopThread(EventLoopThreadInitFunc func = [](EventLoop&) -> void {});
     ~EventLoopThread();
 
     EventLoopThread(const EventLoopThread&) = delete;
@@ -27,11 +27,10 @@ public:
     EventLoopThread& operator=(EventLoopThread&&) = delete;
 
 public:
-    /// @brief start EventLoop and Thread, Get EventLoop pointer
-    /// @note
-    /// - only return EventLoop pointer when already started
-    /// - blocking until EventLoop has created
-    /// - EventLoop is stack variable
+    /// @brief start `EventLoop` and `Thread` when first called  and  get `EventLoop` pointer
+    /// @note - only return EventLoop pointer when already started
+    /// @note - blocking until EventLoop has created
+    /// @note - Not thread-safe, do not call concurrently from two threads
     EventLoop* start();
 
 private:
