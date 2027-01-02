@@ -19,30 +19,30 @@ namespace net
 class InetAddr
 {
 public:
-    explicit InetAddr(bool isIPv4 = true);
-    explicit InetAddr(const detail::sockaddr& addr);
+    explicit InetAddr(bool isIPv4 = true) noexcept;
+    explicit InetAddr(const detail::sockaddr& addr) noexcept;
 
 public:
     /// @return return true if it is IPv4 or IPv6
-    bool isValid() const;
+    bool isValid() const noexcept;
     /// @brief get family
-    bool isIPv4() const;
-    bool isIPv6() const;
+    bool isIPv4() const noexcept;
+    bool isIPv6() const noexcept;
     /// @brief get port
     /// @return network order
-    uint16_t getPort() const;
+    uint16_t getPort() const noexcept;
     /// @brief get IP address
     std::string getIP() const;
     /// @brief get sockaddr from current address
-    const detail::sockaddr& getSockaddr() const;
+    const detail::sockaddr& getSockaddr() const noexcept;
 
     /// @brief set the IP address
     /// @param str dotted decimal notation
     /// @return return true when successful, otherwise false
-    bool setIP(const StringView& str);
+    bool setIP(const std::string& str) noexcept;
     /// @brief set the port, always succeed
     /// @param port host order, 32 bit
-    void setPort(uint16_t port);
+    void setPort(uint16_t port) noexcept;
 
 private:
     detail::sockaddr addr_;

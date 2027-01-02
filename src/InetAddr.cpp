@@ -4,7 +4,7 @@
 namespace qinmo::net
 {
 
-InetAddr::InetAddr(bool isIPv4)
+InetAddr::InetAddr(bool isIPv4) noexcept
 {
     detail::zeroMemory(&addr_, sizeof(addr_));
 
@@ -14,7 +14,7 @@ InetAddr::InetAddr(bool isIPv4)
         addr_.addr6_.sin6_family = AF_INET6;
 }
 
-InetAddr::InetAddr(const detail::sockaddr& addr)
+InetAddr::InetAddr(const detail::sockaddr& addr) noexcept
 {
     detail::zeroMemory(&addr_, sizeof(addr_));
 
@@ -41,22 +41,22 @@ InetAddr::InetAddr(const detail::sockaddr& addr)
     }
 }
 
-bool InetAddr::isValid() const
+bool InetAddr::isValid() const noexcept
 {
     return isIPv4() || isIPv6();
 }
 
-bool InetAddr::isIPv4() const
+bool InetAddr::isIPv4() const noexcept
 {
     return AF_INET == addr_.addr4_.sin_family;
 }
 
-bool InetAddr::isIPv6() const
+bool InetAddr::isIPv6() const noexcept
 {
     return AF_INET6 == addr_.addr6_.sin6_family;
 }
 
-uint16_t InetAddr::getPort() const
+uint16_t InetAddr::getPort() const noexcept
 {
     if (isIPv4())
         return detail::netToHost16(addr_.addr4_.sin_port);
@@ -66,25 +66,24 @@ uint16_t InetAddr::getPort() const
 
 std::string InetAddr::getIP() const
 {
+    std::string res;
     if (isIPv4())
-        return detail::ntop4(addr_.addr4_.sin_addr);
+        detail::ntop4(addr_.addr4_.sin_addr, res);
     else
-        return detail::ntop6(addr_.addr6_.sin6_addr);
+        detail::ntop6(addr_.addr6_.sin6_addr, res);
+
+    return res;
 }
 
-const detail::sockaddr& InetAddr::getSockaddr() const
+const detail::sockaddr& InetAddr::getSockaddr() const noexcept
 {
     if (isIPv4())
-    {
         return *detail::sockaddr_cast<const detail::sockaddr_in, const detail::sockaddr>(&(addr_.addr4_));
-    }
     else
-    {
         return *detail::sockaddr_cast<const sockaddr_in6, const detail::sockaddr>(&(addr_.addr6_));
-    }
 }
 
-bool InetAddr::setIP(const StringView& str)
+bool InetAddr::setIP(const std::string& str) noexcept
 {
     if (isIPv4())
         return 1 == detail::pton4(str, addr_.addr4_.sin_addr);
@@ -92,7 +91,7 @@ bool InetAddr::setIP(const StringView& str)
         return 1 == detail::pton6(str, addr_.addr6_.sin6_addr);
 }
 
-void InetAddr::setPort(uint16_t port)
+void InetAddr::setPort(uint16_t port) noexcept
 {
     if (isIPv4())
         addr_.addr4_.sin_port = detail::hostToNet16(port);
