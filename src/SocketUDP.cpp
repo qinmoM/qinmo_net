@@ -3,7 +3,7 @@
 namespace qinmo::net
 {
 
-SocketUDP SocketUDP::createRaw(const InetAddr& addr, SockFlags flags)
+SocketUDP SocketUDP::createRaw(const InetAddr& addr, SockFlags flags) noexcept
 {
     if (!addr.isValid())
         return SocketUDP();
@@ -11,12 +11,12 @@ SocketUDP SocketUDP::createRaw(const InetAddr& addr, SockFlags flags)
     return SocketUDP(detail::socket((addr.isIPv4() ? AF_INET : AF_INET6), SOCK_DGRAM | static_cast<int>(flags)), true);
 }
 
-SocketUDP SocketUDP::createNonBlockOrDie(const InetAddr& addr)
+SocketUDP SocketUDP::createNonBlockOrDie(const InetAddr& addr) noexcept
 {
     return createRaw(addr, SockFlags::NonBlocking | SockFlags::CloseOnExec);
 }
 
-SocketUDP SocketUDP::attach(const SocketType fd)
+SocketUDP SocketUDP::attach(const SocketType fd) noexcept
 {
     if (SOCK_DGRAM != detail::getSocketType(fd))
         return SocketUDP();
@@ -24,7 +24,7 @@ SocketUDP SocketUDP::attach(const SocketType fd)
     return SocketUDP(fd, true);
 }
 
-SocketUDP SocketUDP::borrow(const SocketType fd)
+SocketUDP SocketUDP::borrow(const SocketType fd) noexcept
 {
     if (SOCK_DGRAM != detail::getSocketType(fd))
         return SocketUDP();
@@ -34,9 +34,9 @@ SocketUDP SocketUDP::borrow(const SocketType fd)
 
 
 
-SocketUDP::SocketUDP() { }
+SocketUDP::SocketUDP() noexcept { }
 
-SocketUDP::SocketUDP(SocketType fd, bool owns)
+SocketUDP::SocketUDP(SocketType fd, bool owns) noexcept
     : sockfd_(fd)
     , owns_(owns)
 { }
@@ -76,32 +76,32 @@ SocketUDP& SocketUDP::operator=(SocketUDP&& other) noexcept
 
 
 
-bool SocketUDP::isValid() const
+bool SocketUDP::isValid() const noexcept
 {
     return g_SocketTypeEmpty != sockfd_;
 }
 
-bool SocketUDP::isOwns() const
+bool SocketUDP::isOwns() const noexcept
 {
     return owns_;
 }
 
-SocketType SocketUDP::getfd() const
+SocketType SocketUDP::getfd() const noexcept
 {
     return sockfd_;
 }
 
-bool SocketUDP::isBind() const
+bool SocketUDP::isBind() const noexcept
 {
     return state_ & IsBind;
 }
 
-bool SocketUDP::isConnect() const
+bool SocketUDP::isConnect() const noexcept
 {
     return state_ & IsConnect;
 }
 
-InetAddr SocketUDP::getLocalAddr() const
+InetAddr SocketUDP::getLocalAddr() const noexcept
 {
     if (!isBind())
         return InetAddr();
@@ -114,7 +114,7 @@ InetAddr SocketUDP::getLocalAddr() const
     return InetAddr(addr);
 }
 
-InetAddr SocketUDP::getPeerAddr() const
+InetAddr SocketUDP::getPeerAddr() const noexcept
 {
     if (!isConnect())
         return InetAddr();
@@ -129,7 +129,7 @@ InetAddr SocketUDP::getPeerAddr() const
 
 
 
-ssize_t SocketUDP::recvfrom(char* buf, size_t len, InetAddr& peer)
+ssize_t SocketUDP::recvfrom(char* buf, size_t len, InetAddr& peer) noexcept
 {
     detail::sockaddr addr = peer.getSockaddr();
     ssize_t l = detail::recvfrom(sockfd_, buf, len, addr);
@@ -137,12 +137,12 @@ ssize_t SocketUDP::recvfrom(char* buf, size_t len, InetAddr& peer)
     return l;
 }
 
-ssize_t SocketUDP::sendto(const char* buf, size_t len, const InetAddr& peer)
+ssize_t SocketUDP::sendto(const char* buf, size_t len, const InetAddr& peer) noexcept
 {
     return detail::sendto(sockfd_, buf, len, peer.getSockaddr());
 }
 
-bool SocketUDP::bind(const InetAddr& local)
+bool SocketUDP::bind(const InetAddr& local) noexcept
 {
     if (!isValid() || isBind())
         return false;
@@ -150,7 +150,7 @@ bool SocketUDP::bind(const InetAddr& local)
     return detail::bind(sockfd_, local.getSockaddr());
 }
 
-bool SocketUDP::connect(const InetAddr& peer)
+bool SocketUDP::connect(const InetAddr& peer) noexcept
 {
     if (!isValid() || isConnect())
         return false;
@@ -158,7 +158,7 @@ bool SocketUDP::connect(const InetAddr& peer)
     return detail::connect(sockfd_, peer.getSockaddr());
 }
 
-ssize_t SocketUDP::recv(char* buf, size_t len)
+ssize_t SocketUDP::recv(char* buf, size_t len) noexcept
 {
     if (!isConnect())
     {
@@ -169,7 +169,7 @@ ssize_t SocketUDP::recv(char* buf, size_t len)
     return detail::recv(sockfd_, buf, len);
 }
 
-ssize_t SocketUDP::send(const char* buf, size_t len)
+ssize_t SocketUDP::send(const char* buf, size_t len) noexcept
 {
     if (!isConnect())
     {
@@ -180,7 +180,7 @@ ssize_t SocketUDP::send(const char* buf, size_t len)
     return detail::send(sockfd_, buf, len);
 }
 
-bool SocketUDP::close()
+bool SocketUDP::close() noexcept
 {
     if (!isOwns() || !isValid() || -1 == qinmo::net::detail::close(sockfd_))
         return false;
@@ -193,12 +193,12 @@ bool SocketUDP::close()
 
 
 
-bool SocketUDP::setReusePort(bool enable)
+bool SocketUDP::setReusePort(bool enable) noexcept
 {
     return detail::setPortReuse(sockfd_, enable);
 }
 
-bool SocketUDP::setReuseAddr(bool enable)
+bool SocketUDP::setReuseAddr(bool enable) noexcept
 {
     return detail::setAddrReuse(sockfd_, enable);
 }

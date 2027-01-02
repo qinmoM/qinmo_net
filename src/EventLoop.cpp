@@ -43,7 +43,7 @@ EventLoop::~EventLoop()
     qinmo::detail::close(wakeupfd_);
 }
 
-void EventLoop::setTimeoutMs(int ms)
+void EventLoop::setTimeoutMs(int ms) noexcept
 {
     timeoutMs_.store(ms);
 }

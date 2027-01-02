@@ -17,12 +17,12 @@ Channel::Channel(EventLoop& eventLoop, int fd)
     , isInLoop_(false)
 { }
 
-int Channel::fd() const
+int Channel::fd() const noexcept
 {
     return fd_;
 }
 
-poller::EventsType Channel::events() const
+poller::EventsType Channel::events() const noexcept
 {
     return events_;
 }
@@ -38,12 +38,17 @@ void Channel::setRevents(poller::EventsType revt)
     revents_ = revt;
 }
 
-EventLoop& Channel::eventLoop() const
+EventLoop& Channel::getLoop() noexcept
 {
     return loop_;
 }
 
-bool Channel::isInLoop() const
+const EventLoop& Channel::getLoop() const noexcept
+{
+    return loop_;
+}
+
+bool Channel::isInLoop() const noexcept
 {
     return isInLoop_.load();
 }
@@ -53,22 +58,22 @@ void Channel::remove()
     loop_.removeChannel(*this);
 }
 
-void Channel::setReadEvent(TimeEventCallback ev)
+void Channel::setReadEvent(TimeEventCallback ev) noexcept
 {
     readEvent_ = std::move(ev);
 }
 
-void Channel::setWriteEvent(EventCallback ev)
+void Channel::setWriteEvent(EventCallback ev) noexcept
 {
     writeEvent_ = std::move(ev);
 }
 
-void Channel::setCloseEvent(EventCallback ev)
+void Channel::setCloseEvent(EventCallback ev) noexcept
 {
     closeEvent_ = std::move(ev);
 }
 
-void Channel::setErrorEvent(EventCallback ev)
+void Channel::setErrorEvent(EventCallback ev) noexcept
 {
     errorEvent_ = std::move(ev);
 }
@@ -103,22 +108,22 @@ void Channel::disableAll()
     updateInEventLoop();
 }
 
-bool Channel::isNone() const
+bool Channel::isNone() const noexcept
 {
     return !events_;
 }
 
-bool Channel::isRead() const
+bool Channel::isRead() const noexcept
 {
     return events_ & poller::kReadEvent;
 }
 
-bool Channel::isWrite() const
+bool Channel::isWrite() const noexcept
 {
     return events_ & poller::kWriteEvent;
 }
 
-bool Channel::isAll() const
+bool Channel::isAll() const noexcept
 {
     return isRead() && isWrite();
 }

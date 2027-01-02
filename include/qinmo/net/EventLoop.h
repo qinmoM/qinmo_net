@@ -25,7 +25,7 @@ public:
     void loop();
     void quit();
 
-    void setTimeoutMs(int ms);
+    void setTimeoutMs(int ms) noexcept;
 
     bool hasChannel(Channel& channel) const;
     void setChannel(Channel& channel);

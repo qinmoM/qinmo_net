@@ -28,13 +28,13 @@ public:
     /// @param serverAddr remote server address
     /// @return using the move constructor
     /// @note better to check whether the returned value is valid : Call isValid()
-    static TcpConnect connectRaw(const InetAddr& serverAddr, SockFlags flags = SockFlags::None);
+    static TcpConnect connectRaw(const InetAddr& serverAddr, SockFlags flags = SockFlags::None) noexcept;
     /// @brief equal to connectRaw(InetAddr(), SockFlags::NonBlocking | SockFlags::CloseOnExec)
     /// @note better to check whether the returned value is valid: call isValid()
-    static TcpConnect connectNonBlockOrDie(const InetAddr& serverAddr);
+    static TcpConnect connectNonBlockOrDie(const InetAddr& serverAddr) noexcept;
 
 public:
-    TcpConnect();
+    TcpConnect() noexcept;
     ~TcpConnect();
 
     TcpConnect(const TcpConnect&) = delete;
@@ -45,28 +45,28 @@ public:
 
 public:
     /// @return return true it has been initialized
-    bool isValid() const;
+    bool isValid() const noexcept;
     /// @brief get current file descriptor
-    int getfd() const;
+    int getfd() const noexcept;
     /// @brief get local address
     /// @note need to Check if the returned InetAddr is valid : Call functions isIPv4() and isIPv6()
-    InetAddr getLocalAddr() const;
+    InetAddr getLocalAddr() const noexcept;
     /// @brief get peer address
     /// @note need to Check if the returned InetAddr is valid : Call functions isIPv4() and isIPv6()
-    InetAddr getPeerAddr() const;
+    InetAddr getPeerAddr() const noexcept;
 
-    ssize_t recv(char* buf, size_t len);
-    ssize_t send(const char* buf, size_t len);
+    ssize_t recv(char* buf, size_t len) noexcept;
+    ssize_t send(const char* buf, size_t len) noexcept;
     /// @brief half-close (close write and send FIN to peer)
-    bool shutdownWrite();
+    bool shutdownWrite() noexcept;
     /// @note isValid function return false After call close
-    bool close();
+    bool close() noexcept;
 
     /// @brief set whether Nagle algorithm (TCP packet buffering)
-    bool setTcpNoDelay(bool enable);
+    bool setTcpNoDelay(bool enable) noexcept;
     /// @brief set auto send heartbeat packets
     /// @note recommend to implement heartbeat packets at the application layer
-    bool setKeepAlive(bool enable);
+    bool setKeepAlive(bool enable) noexcept;
 
 private:
     friend class TcpListen;
@@ -74,7 +74,7 @@ private:
     friend class detail::ReactorTcpClientCore;
 #endif
 
-    TcpConnect(SocketTCP&& sock);
+    TcpConnect(SocketTCP&& sock) noexcept;
 
 private:
     SocketTCP sock_;

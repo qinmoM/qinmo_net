@@ -15,15 +15,21 @@ public:
     using micro = int64_t;
 
     /// @brief construct with 0
-    Timestamp();
+    Timestamp() noexcept;
     /// @brief construct with specific time
     /// @param microsecondsSinceEpoch the number of microseconds since the beginning of the epoch
-    explicit Timestamp(micro microsecondsSinceEpoch);
+    explicit Timestamp(micro microsecondsSinceEpoch) noexcept;
+
+    Timestamp(const Timestamp&) noexcept = default;
+    Timestamp& operator=(const Timestamp&) noexcept = default;
+
+    Timestamp(Timestamp&&) noexcept = default;
+    Timestamp& operator=(Timestamp&&) noexcept = default;
 
 public:
     /// @brief get time by long long type
-    micro getMicroseconds() const;
-    micro getSeconds() const;
+    micro getMicroseconds() const noexcept;
+    micro getSeconds() const noexcept;
 
     /// @brief obtain formatted string to : year-month-day hour:minute:second
     /// @param local whether to use the local time zone, not used by default
@@ -42,10 +48,10 @@ private:
     micro microsecond_;
 };
 
-bool operator<(const qinmo::Timestamp &a, const qinmo::Timestamp &b);
-bool operator==(const qinmo::Timestamp &a, const qinmo::Timestamp &b);
+bool operator<(const qinmo::Timestamp &a, const qinmo::Timestamp &b) noexcept;
+bool operator==(const qinmo::Timestamp &a, const qinmo::Timestamp &b) noexcept;
 
-Timestamp operator+(const qinmo::Timestamp &a, int64_t b);
-Timestamp operator-(const qinmo::Timestamp &a, int64_t b);
+Timestamp operator+(const qinmo::Timestamp &a, int64_t b) noexcept;
+Timestamp operator-(const qinmo::Timestamp &a, int64_t b) noexcept;
 
 } // namespace qinmo

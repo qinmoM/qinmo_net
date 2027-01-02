@@ -16,7 +16,7 @@ EventLoopThreadPool::EventLoopThreadPool(EventLoop& mainLoop, unsigned int numSu
     loops_.resize(numSubThread, nullptr);
 }
 
-bool EventLoopThreadPool::started() const
+bool EventLoopThreadPool::started() const noexcept
 {
     return started_.load();
 }
@@ -45,7 +45,7 @@ void EventLoopThreadPool::start(EventLoopThread::EventLoopThreadInitFunc func)
         func(baseLoop_);
 }
 
-EventLoop& EventLoopThreadPool::getNextLoop()
+EventLoop& EventLoopThreadPool::getNextLoop() noexcept
 {
     if (0 == loops_.size()) return baseLoop_;
 

@@ -74,14 +74,14 @@ public:
     ReactorTcpConnection& operator=(ReactorTcpConnection&&) = delete;
 
 public:
-    int getfd() const;
-    bool getIsConnect() const;
+    int getfd() const noexcept;
+    bool getIsConnect() const noexcept;
     /// @return always return true after the peer shutdown
-    bool getIsPeerShutdown() const;
+    bool getIsPeerShutdown() const noexcept;
     EventLoop& getLoop() noexcept;
     const EventLoop& getLoop() const noexcept;
-    InetAddr getLocalAddr() const;
-    InetAddr getPeerAddr() const;
+    InetAddr getLocalAddr() const noexcept;
+    InetAddr getPeerAddr() const noexcept;
 
     void connectEstablished();
     void connectDestroyed();

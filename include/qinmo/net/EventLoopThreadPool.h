@@ -24,7 +24,7 @@ public:
 
 public:
     /// @brief return true if started all loops.
-    bool started() const;
+    bool started() const noexcept;
     /// @brief get all EventLoop pointers
     std::vector<EventLoop*> getAllLoops();
 
@@ -32,7 +32,7 @@ public:
     /// @param func initialization function
     void start(EventLoopThread::EventLoopThreadInitFunc func = [](EventLoop&) -> void {});
     /// @brief fast get next EventLoop by polling
-    EventLoop& getNextLoop();
+    EventLoop& getNextLoop() noexcept;
 
 private:
     EventLoop& baseLoop_;

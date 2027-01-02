@@ -18,22 +18,22 @@ PacketBuffer::PacketBuffer(uint32_t headerSize, std::size_t bodySize)
 
 PacketBuffer::~PacketBuffer() { }
 
-uint32_t PacketBuffer::getHeadSize() const
+uint32_t PacketBuffer::getHeadSize() const noexcept
 {
     return headerSize_;
 }
 
-std::size_t PacketBuffer::getReadableSize() const
+std::size_t PacketBuffer::getReadableSize() const noexcept
 {
     return wIndex_ - rIndex_;
 }
 
-std::size_t PacketBuffer::getWritableSize() const
+std::size_t PacketBuffer::getWritableSize() const noexcept
 {
     return buf_.size() - wIndex_;
 }
 
-void PacketBuffer::reset()
+void PacketBuffer::reset() noexcept
 {
     rIndex_ = 0;
     wIndex_ = 0;
@@ -320,12 +320,12 @@ void PacketBuffer::ensureWrite(std::size_t len)
     wIndex_ = temp + headerSize_;
 }
 
-char* PacketBuffer::begin()
+char* PacketBuffer::begin() noexcept
 {
     return &buf_[0];
 }
 
-const char* PacketBuffer::begin() const
+const char* PacketBuffer::begin() const noexcept
 {
     return &buf_[0];
 }

@@ -8,7 +8,7 @@ namespace detail
 
 thread_local ThreadIDType cached_thread_id = g_ThreadIDTypeEmpty;
 
-ThreadIDType getTid()
+ThreadIDType getTid() noexcept
 {
     if (g_ThreadIDTypeEmpty == cached_thread_id)
         cached_thread_id = tid();
@@ -16,7 +16,7 @@ ThreadIDType getTid()
     return cached_thread_id;
 }
 
-uint32_t getTid32()
+uint32_t getTid32() noexcept
 {
     return static_cast<uint32_t>(getTid());
 }

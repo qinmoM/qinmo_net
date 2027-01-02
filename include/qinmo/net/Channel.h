@@ -42,10 +42,11 @@ public:
 
 public:
     /// @brief get information of channel
-    int fd() const;
-    poller::EventsType events() const;
-    bool isInLoop() const;
-    EventLoop& eventLoop() const;
+    int fd() const noexcept;
+    poller::EventsType events() const noexcept;
+    bool isInLoop() const noexcept;
+    EventLoop& getLoop() noexcept;
+    const EventLoop& getLoop() const noexcept;
 
     /// @brief bind a shared_ptr, Skip callback if ptr has been released
     void tie(const std::shared_ptr<void>& obj);
@@ -57,10 +58,10 @@ public:
 
     /// @brief set trigger event
     /// @param ev lambda, function object or callback
-    void setReadEvent(TimeEventCallback ev);
-    void setWriteEvent(EventCallback ev);
-    void setCloseEvent(EventCallback ev);
-    void setErrorEvent(EventCallback ev);
+    void setReadEvent(TimeEventCallback ev) noexcept;
+    void setWriteEvent(EventCallback ev) noexcept;
+    void setCloseEvent(EventCallback ev) noexcept;
+    void setErrorEvent(EventCallback ev) noexcept;
 
     /// @brief enable and disable event
     void enableRead();
@@ -71,10 +72,10 @@ public:
 
     /// @brief determine what events in current channel
     /// @return true if event exists
-    bool isNone() const;
-    bool isRead() const;
-    bool isWrite() const;
-    bool isAll() const;
+    bool isNone() const noexcept;
+    bool isRead() const noexcept;
+    bool isWrite() const noexcept;
+    bool isAll() const noexcept;
 
     /// @brief trigger all revents
     void handle(Timestamp timestamp);

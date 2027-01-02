@@ -36,8 +36,8 @@ public:
     EventLoop& getLoop() noexcept;
     const EventLoop& getLoop() const noexcept;
     bool isConnect() const;
-    bool isRetry() const;
-    void setRetry(bool enable);
+    bool isRetry() const noexcept;
+    void setRetry(bool enable) noexcept;
 
     void setConnectFunc(const ConnectFunc& f);
     void setDisconnectFunc(const DisconnectFunc& f);
@@ -78,8 +78,8 @@ public:
     EventLoop& getLoop() noexcept;
     const EventLoop& getLoop() const noexcept;
     bool isConnect() const;
-    bool isRetry() const;
-    void setRetry(bool enable);
+    bool isRetry() const noexcept;
+    void setRetry(bool enable) noexcept;
 
     void setConnectFunc(const ConnectFunc& f);
     void setDisconnectFunc(const DisconnectFunc& f);

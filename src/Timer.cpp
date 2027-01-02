@@ -9,7 +9,7 @@ namespace net
 
 std::atomic<uint64_t> Timer::s_currSeq{0};
 
-Timer::Timer(TimerFunc func, Timestamp when, double intervalSeconds)
+Timer::Timer(TimerFunc func, Timestamp when, double intervalSeconds) noexcept
     : func_(std::move(func))
     , time_(when)
     , interval_(intervalSeconds * Timestamp::MicToSec)
@@ -23,17 +23,17 @@ Timer::~Timer()
     QINMO_TRACE("Timer destroy. seq=", seq_);
 }
 
-uint64_t Timer::getSequence() const
+uint64_t Timer::getSequence() const noexcept
 {
     return seq_;
 }
 
-Timestamp Timer::getTimestamp() const
+Timestamp Timer::getTimestamp() const noexcept
 {
     return time_;
 }
 
-int64_t Timer::getInterval() const
+int64_t Timer::getInterval() const noexcept
 {
     return interval_;
 }
@@ -43,7 +43,7 @@ void Timer::run()
     func_();
 }
 
-void Timer::reset()
+void Timer::reset() noexcept
 {
     if (0 == interval_)
         time_ = Timestamp(0);

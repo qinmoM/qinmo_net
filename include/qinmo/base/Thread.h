@@ -32,9 +32,9 @@ public:
 
 public:
     /// @note get curent information
-    bool started() const;
-    bool joined() const;
-    qinmo::detail::ThreadIDType getID() const;
+    bool started() const noexcept;
+    bool joined() const noexcept;
+    qinmo::detail::ThreadIDType getID() const noexcept;
 
     /// @brief start a thread
     /// @note truly create a thread After called this

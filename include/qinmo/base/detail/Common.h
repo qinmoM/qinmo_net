@@ -31,47 +31,47 @@ namespace detail
 
 #if defined(__linux__)
 
-inline char* strerror(int code) { return ::strerror(code); };
+inline char* strerror(int code) noexcept { return ::strerror(code); };
 
-inline int close(int fd) { return ::close(fd); }
-inline ssize_t read(int fd, void* ptr, size_t count) { return ::read(fd, ptr, count); }
-inline ssize_t write(int fd, const void* ptr, size_t count) { return ::write(fd, ptr, count); }
+inline int close(int fd) noexcept { return ::close(fd); }
+inline ssize_t read(int fd, void* ptr, size_t count) noexcept { return ::read(fd, ptr, count); }
+inline ssize_t write(int fd, const void* ptr, size_t count) noexcept { return ::write(fd, ptr, count); }
 
 /*
                 time
 */
-inline bool localtime(const time_t& time, std::tm& tm) { return nullptr != ::localtime_r(&time, &tm); }
+inline bool localtime(const time_t& time, std::tm& tm) noexcept { return nullptr != ::localtime_r(&time, &tm); }
 
 /*
                 eventfd
 */
-inline int eventfd(unsigned int initval, int flags) { return ::eventfd(initval, flags); }
+inline int eventfd(unsigned int initval, int flags) noexcept { return ::eventfd(initval, flags); }
 
 /*
                 thread ID in system call
 */
-inline long tid() { return ::syscall(SYS_gettid); }
+inline long tid() noexcept { return ::syscall(SYS_gettid); }
 
 /*
                 timerfd
 */
 /// @param clockid CLOCK_MONOTONIC : only increases from 0  |  CLOCK_REALTIME : system time, affected when modify time
 /// @param flags TFD_NONBLOCK : nonblock  |  TFD_CLOEXEC : auto close when sub process
-inline int timerfd_create(int clockid, int flags) { return ::timerfd_create(clockid, flags); }
+inline int timerfd_create(int clockid, int flags) noexcept { return ::timerfd_create(clockid, flags); }
 /// @param flags 0 : relative time  |  TFD_TIMER_ABSTIME : absolute time
-inline int timerfd_settime(int fd, int flags, const itimerspec* newVal, itimerspec* oldVal) { return ::timerfd_settime(fd, flags, newVal, oldVal); }
+inline int timerfd_settime(int fd, int flags, const itimerspec* newVal, itimerspec* oldVal) noexcept { return ::timerfd_settime(fd, flags, newVal, oldVal); }
 
 #elif defined(_WIN32)
 
 /*
                 time
 */
-inline bool localtime(const time_t& time, std::tm& tm) { return 0 == ::localtime_s(&tm, &time); }
+inline bool localtime(const time_t& time, std::tm& tm) noexcept { return 0 == ::localtime_s(&tm, &time); }
 
 /*
                 thread ID in system call
 */
-inline DWORD tid() { return ::GetCurrentThreadId(); }
+inline DWORD tid() noexcept { return ::GetCurrentThreadId(); }
 
 #endif
 

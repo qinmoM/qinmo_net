@@ -4,18 +4,18 @@
 namespace qinmo
 {
 
-Timestamp::Timestamp() : microsecond_(0) {}
+Timestamp::Timestamp() noexcept : microsecond_(0) {}
 
-Timestamp::Timestamp(Timestamp::micro microsecondsSinceEpoch)
+Timestamp::Timestamp(Timestamp::micro microsecondsSinceEpoch) noexcept
     : microsecond_(microsecondsSinceEpoch)
 { }
 
-Timestamp::micro Timestamp::getMicroseconds() const
+Timestamp::micro Timestamp::getMicroseconds() const noexcept
 {
     return microsecond_;
 }
 
-Timestamp::micro Timestamp::getSeconds() const
+Timestamp::micro Timestamp::getSeconds() const noexcept
 {
     return microsecond_ / MicToSec;
 }
@@ -59,22 +59,22 @@ Timestamp Timestamp::now()
         std::chrono::system_clock::now().time_since_epoch()).count());
 }
 
-bool operator<(const Timestamp& a, const Timestamp& b)
+bool operator<(const Timestamp& a, const Timestamp& b) noexcept
 {
     return a.getMicroseconds() < b.getMicroseconds();
 }
 
-bool operator==(const Timestamp& a, const Timestamp& b)
+bool operator==(const Timestamp& a, const Timestamp& b) noexcept
 {
     return a.getMicroseconds() == b.getMicroseconds();
 }
 
-Timestamp operator+(const qinmo::Timestamp &a, int64_t b)
+Timestamp operator+(const qinmo::Timestamp &a, int64_t b) noexcept
 {
     return Timestamp(a.getMicroseconds() + b);
 }
 
-Timestamp operator-(const qinmo::Timestamp &a, int64_t b)
+Timestamp operator-(const qinmo::Timestamp &a, int64_t b) noexcept
 {
     return Timestamp(a.getMicroseconds() - b);
 }

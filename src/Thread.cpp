@@ -24,17 +24,17 @@ Thread::~Thread()
         std::terminate();
 }
 
-bool Thread::started() const
+bool Thread::started() const noexcept
 {
     return started_.load();
 }
 
-bool Thread::joined() const
+bool Thread::joined() const noexcept
 {
     return joined_.load();
 }
 
-qinmo::detail::ThreadIDType Thread::getID() const
+qinmo::detail::ThreadIDType Thread::getID() const noexcept
 {
     return id_;
 }

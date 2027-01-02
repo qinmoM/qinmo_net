@@ -22,8 +22,8 @@ namespace detail
 
 
 
-ThreadIDType getTid();
-uint32_t getTid32();
+ThreadIDType getTid() noexcept;
+uint32_t getTid32() noexcept;
 
 } // namespace detail
 } // namespace qinmo

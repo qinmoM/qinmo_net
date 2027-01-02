@@ -45,12 +45,12 @@ bool ReactorTcpClient::isConnect() const
     return core_->isConnect();
 }
 
-bool ReactorTcpClient::isRetry() const
+bool ReactorTcpClient::isRetry() const noexcept
 {
     return core_->isRetry();
 }
 
-void ReactorTcpClient::setRetry(bool enable)
+void ReactorTcpClient::setRetry(bool enable) noexcept
 {
     return core_->setRetry(enable);
 }
@@ -198,12 +198,12 @@ bool ReactorTcpClientCore::isConnect() const
     return nullptr != connection_;
 }
 
-bool ReactorTcpClientCore::isRetry() const
+bool ReactorTcpClientCore::isRetry() const noexcept
 {
     return isRetry_.load();
 }
 
-void ReactorTcpClientCore::setRetry(bool enable)
+void ReactorTcpClientCore::setRetry(bool enable) noexcept
 {
     isRetry_.store(enable);
 }

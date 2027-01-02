@@ -27,14 +27,14 @@ public:
 
 public:
     /// @brief all length of protocol header
-    uint32_t getHeadSize() const;
+    uint32_t getHeadSize() const noexcept;
     /// @brief length of readable message body
-    std::size_t getReadableSize() const;
+    std::size_t getReadableSize() const noexcept;
     /// @brief length of writable message body
-    std::size_t getWritableSize() const;
+    std::size_t getWritableSize() const noexcept;
 
     /// @brief must be called once before parsing a new protocol
-    void reset();
+    void reset() noexcept;
 
 
     /// @brief return protocol header value in host-endian by offset and size
@@ -104,8 +104,8 @@ private:
     void ensureWrite(std::size_t len);
     // bool disconnectError(int err);
 
-    char* begin();
-    const char* begin() const;
+    char* begin() noexcept;
+    const char* begin() const noexcept;
 
 private:
     std::vector<char> buf_;

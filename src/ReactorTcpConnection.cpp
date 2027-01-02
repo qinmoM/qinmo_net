@@ -66,17 +66,17 @@ ReactorTcpConnection::~ReactorTcpConnection()
 }
 
 
-int ReactorTcpConnection::getfd() const
+int ReactorTcpConnection::getfd() const noexcept
 {
     return sock_.getfd();
 }
 
-bool ReactorTcpConnection::getIsConnect() const
+bool ReactorTcpConnection::getIsConnect() const noexcept
 {
     return state_ == RTcpConnState::Connected;
 }
 
-bool ReactorTcpConnection::getIsPeerShutdown() const
+bool ReactorTcpConnection::getIsPeerShutdown() const noexcept
 {
     return isPeerShutdown_;
 }
@@ -91,12 +91,12 @@ const EventLoop& ReactorTcpConnection::getLoop() const noexcept
     return loop_;
 }
 
-InetAddr ReactorTcpConnection::getLocalAddr() const
+InetAddr ReactorTcpConnection::getLocalAddr() const noexcept
 {
     return localAddr_;
 }
 
-InetAddr ReactorTcpConnection::getPeerAddr() const
+InetAddr ReactorTcpConnection::getPeerAddr() const noexcept
 {
     return peerAddr_;
 }
